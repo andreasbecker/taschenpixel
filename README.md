@@ -5,7 +5,7 @@ Ein selbstgebautes Pixel-Haustier für Kinder ab etwa 7 Jahren: ein ESP32-C3 Sup
 werden, wächst in fünf Stufen heran – und spricht über kurze Texte mit dem Kind. Lesen und
 Rechnen sind Teil des Spiels, nicht Hausaufgabe.
 
-![Muhli, die Standardfigur, in allen Stufen](figuren/muhli/vorschau.png)
+![Hauptbildschirm mit Muhli auf dem Gerät](docs/bilder/hauptbildschirm.png)
 
 Alle Texte, Kommentare und die Doku sind auf Deutsch.
 
