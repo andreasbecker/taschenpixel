@@ -77,5 +77,4 @@ prüfen:
 | 1 | **Passiver Piezo** 12 mm | Töne | 2 gekauft, einer ist noch übrig |
 | – | Elko 220 µF | **nicht bestücken** | Platz ist vorgesehen, nur falls einmal „Brownout“ auftaucht |
 | je 1 | SuperMini, Charger 4410, Display, Akku | die Module | Entweder aus dem jetzigen Muhli umziehen oder neu kaufen (dann läuft das alte Gerät weiter) |
-
-Schrauben (M2) kommen mit dem Gehäuse-Schritt, ihre Länge hängt vom Gehäuse ab.
+| 4 | Schraube **M2 × 16**, Zylinder- oder Linsenkopf (Kopf höchstens 4,2 mm Ø) | Gehäuse zusammenschrauben (durch die Platine) | Gleiche Schrauben wie beim alten Kuhkopf; siehe `hardware/gehaeuse/muhli/README.md` |

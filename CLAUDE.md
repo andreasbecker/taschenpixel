@@ -178,7 +178,7 @@ Jeder Schritt, bei dem verdrahtet wird, enthält:
 | Display | 1,3" OLED, 128×64, I2C, Controller **SH1106** (nicht SSD1306!), meist Adresse 0x3C |
 | Taster | 3 Stück, gegen GND, interne Pull-ups |
 | Buzzer | passiver Piezo-Buzzer (braucht PWM-Ton, kein Gleichstrom) |
-| Gehäuse | 3D-gedruckt, je Figur eigenes Gehäuse, an die Platine geschraubt (Dateien nicht im Repo) |
+| Gehäuse | 3D-gedruckt, je Figur eigenes Gehäuse, an die Platine geschraubt (STL + Anleitung in `hardware/gehaeuse/<figur>/`) |
 | Strom | LiPo 250 mAh, Lademodul Adafruit Micro-Lipo USB-C (4410), Ein/Aus-Schalter, Diode 1N5817 vor dem 5V-Pin |
 
 ### ESP32-C3-Eigenheiten (gegen Datenblatt geprüft)

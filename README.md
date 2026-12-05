@@ -53,6 +53,8 @@ und einem eigenen Spielstand – siehe [`figuren/README.md`](figuren/README.md).
 - Eigene Trägerplatine (KiCad 10, 48 × 54 mm, nur Bauteile mit Beinchen):
   [`hardware/taschenpixel-platine/`](hardware/taschenpixel-platine/) mit Gerber-Dateien und
   Bestellhilfe für JLCPCB. **Noch nicht gefertigt und getestet.**
+- Gehäuse zum 3D-Drucken, je Figur eines: [`hardware/gehaeuse/`](hardware/gehaeuse/) (Muhli als
+  Kuhkopf, passend zur eigenen Platine; noch nicht gedruckt).
 
 ## Bauen und flashen
 
@@ -91,7 +93,7 @@ FIGUR=figuren/affi sh test/run.sh       # mit Affi
 | `web/` | Webseite (eine HTML-Datei, wird beim Build eingebaut; `?demo` zeigt sie ohne Gerät) |
 | `tools/` | Generatoren für Bilder, Inhalte und Webseite |
 | `docs/` | Spieldesign, Verdrahtung, Einkaufsliste, eigene Grafiken |
-| `hardware/` | KiCad-Projekt der Platine |
+| `hardware/` | KiCad-Projekt der Platine, Gehäuse (STL) je Figur |
 | `test/` | Tests der Spielregeln |
 
 [`CLAUDE.md`](CLAUDE.md) beschreibt den Code ausführlich (das Projekt ist mit Claude Code
