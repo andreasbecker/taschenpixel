@@ -14,7 +14,7 @@ aber noch nicht gedruckt und nicht mit echter Platine ausprobiert.**
 | Datei | Teil | Druck |
 |---|---|---|
 | `muhli-vorderschale.stl` | Front mit Display-Fenster, Tasten-Mulden, Ohren und Hörnern | **mit der Front nach unten** (im STL zeigt die Front nach oben → im Slicer umdrehen) |
-| `muhli-rueckschale.stl` | Rückseite mit Schraubrohren und Akku-Stegen | so, wie sie liegt (Rückseite unten) |
+| [`../taschenpixel-rueckschale.stl`](../taschenpixel-rueckschale.stl) | gemeinsame Rückschale (für alle Figuren gleich) mit Schraubrohren und Akku-Stegen | so, wie sie liegt (Rückseite unten) |
 | `muhli-farbe-ohren-hoerner.stl` | 0,6 mm dünne Farbeinlagen für Ohren und Hörner | optional, nur für mehrfarbigen Druck (siehe unten) |
 
 Kopf 56 × 70 mm, mit Ohren und Hörnern 90 × 79 mm, 27,6 mm tief.

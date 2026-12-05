@@ -54,7 +54,7 @@ und einem eigenen Spielstand – siehe [`figuren/README.md`](figuren/README.md).
   [`hardware/taschenpixel-platine/`](hardware/taschenpixel-platine/) mit Gerber-Dateien und
   Bestellhilfe für JLCPCB. **Noch nicht gefertigt und getestet.**
 - Gehäuse zum 3D-Drucken, je Figur eines: [`hardware/gehaeuse/`](hardware/gehaeuse/) (Muhli als
-  Kuhkopf, passend zur eigenen Platine; noch nicht gedruckt).
+  Kuhkopf, Affi als Affenkopf, gemeinsame Rückschale; passend zur eigenen Platine, noch nicht gedruckt).
 
 ## Bauen und flashen
 
