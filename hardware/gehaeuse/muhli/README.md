@@ -6,7 +6,7 @@
 ([`hardware/taschenpixel-platine/`](../../taschenpixel-platine/)). Die Platine ist der feste
 Kern: Das Gehäuse ist an ihre Maße angepasst und an ihren 4 M2-Löchern verschraubt.
 
-**Stand 2026-12-05: Entwurf, gegen das 3D-Modell der Platine geprüft (keine Überschneidung),
+**Stand: Entwurf, gegen das 3D-Modell der Platine geprüft (keine Überschneidung),
 aber noch nicht gedruckt und nicht mit echter Platine ausprobiert.**
 
 ## Teile

@@ -7,8 +7,6 @@ Rechnen sind Teil des Spiels, nicht Hausaufgabe.
 
 ![Hauptbildschirm mit Muhli auf dem Gerät](docs/bilder/hauptbildschirm.png)
 
-Alle Texte, Kommentare und die Doku sind auf Deutsch.
-
 ## Was es kann
 
 - **Pflege:** Hunger, Laune, Energie, Sauberkeit (je 0–4 Herzen), Häufchen, krank werden,
@@ -36,7 +34,7 @@ und einem eigenen Spielstand – siehe [`figuren/README.md`](figuren/README.md).
 | Figur | Bauen |
 |---|---|
 | **Muhli** – eine kleine Kuh (Standard) | `pio run` |
-| **Affi** – ein kleiner Affe (Platzhalterbilder) | `pio run -e affi` |
+| **Affi** – ein kleiner Affe | `pio run -e affi` |
 
 ## Hardware
 
@@ -58,7 +56,10 @@ und einem eigenen Spielstand – siehe [`figuren/README.md`](figuren/README.md).
 
 ## Bauen und flashen
 
-Voraussetzung: [PlatformIO Core](https://platformio.org/install/cli) (z. B. `pipx install platformio`).
+**Zum ersten Mal?** Die Anleitung [`docs/erste-schritte.md`](docs/erste-schritte.md) führt
+Schritt für Schritt vom leeren Rechner bis zum schlüpfenden Haustier – auch mit Claude Code.
+
+Kurzfassung (Voraussetzung: [PlatformIO Core](https://platformio.org/install/cli), z. B. `pipx install platformio`):
 
 ```bash
 cp include/wlan_geheim.beispiel.h include/wlan_geheim.h   # WLAN + Passwort der Webseite (optional)
@@ -68,8 +69,8 @@ pio device monitor       # Ausgaben ansehen
 ```
 
 Das Gerät schläft nach 30 s ohne Tastendruck; im Tiefschlaf ist USB aus. Vor dem Flashen also
-eine Taste drücken. Weitere Tipps (BOOT-Taster-Trick, Update über WLAN) in
-[`CLAUDE.md`](CLAUDE.md) unter „Software“.
+eine Taste drücken. Hilfe, wenn es nicht klappt (BOOT-Taster-Trick), und Updates über WLAN stehen
+in der Anleitung.
 
 Die Plattform ist [pioarduino](https://github.com/pioarduino/platform-espressif32)
 (Arduino-Core 3.x), weil die offizielle Toolchain auf Apple-Silicon-Macs nicht läuft.
@@ -92,12 +93,14 @@ FIGUR=figuren/affi sh test/run.sh       # mit Affi
 | `content/` | Lese-Inhalte: Abenteuer, Wörter, Wünsche (Markdown, werden beim Build zu C-Arrays) |
 | `web/` | Webseite (eine HTML-Datei, wird beim Build eingebaut; `?demo` zeigt sie ohne Gerät) |
 | `tools/` | Generatoren für Bilder, Inhalte und Webseite |
-| `docs/` | Spieldesign, Verdrahtung, Einkaufsliste, eigene Grafiken |
+| `docs/` | Erste Schritte, Spieldesign, Verdrahtung, Einkaufsliste, eigene Grafiken |
 | `hardware/` | KiCad-Projekt der Platine, Gehäuse (STL) je Figur |
 | `test/` | Tests der Spielregeln |
 
-[`CLAUDE.md`](CLAUDE.md) beschreibt den Code ausführlich (das Projekt ist mit Claude Code
-entstanden).
+Das Projekt ist mit [Claude Code](https://claude.com/claude-code) entstanden.
+[`CLAUDE.md`](CLAUDE.md) beschreibt Hardware, Code und Spielregeln ausführlich; Claude Code liest
+die Datei automatisch, sodass man im Projektordner einfach auf Deutsch sagen kann, was man
+ändern oder bauen möchte (Beispiele in der [Anleitung](docs/erste-schritte.md#mit-claude-code-bauen-und-anpassen)).
 
 ## Lizenz
 

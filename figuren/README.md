@@ -13,7 +13,7 @@ Figur gebaut wird, entscheidet `-Ifiguren/<id>` in `platformio.ini`.
 | Datei | Inhalt |
 |---|---|
 | `figur.h` | Kennung (`ID` = Speicherbereich des Spielstands und Hostname `<id>.local`), Name, Namen der Stufen und Varianten, Texte fürs tägliche Ritual und den Laden, Texte für die Webseite, Treffer-Rechtecke |
-| `sprites.py` | zeichnet die Bilder der Figur (Platzhalter-Pixel-Art) |
+| `sprites.py` | zeichnet die Bilder der Figur (Pixel-Art) |
 | `figur_sprites.h` | **erzeugt** von `sprites.py`: Bilder `FIG_*`, Varianten-Tabelle, Lage von Belohnung und Hut, Ritual-Bilder |
 | `content/woerter.md`, `content/wuensche.md` | Wörter, Wünsche und Sätze nur für diese Figur (kommen zu `content/` dazu) |
 | `vorschau.png` | alle Bilder auf einen Blick: `python3 tools/figur_vorschau.py figuren/<id>` |
@@ -27,7 +27,3 @@ Figur gebaut wird, entscheidet `-Ifiguren/<id>` in `platformio.ini`.
 4. `content/` der Figur anpassen.
 5. In `platformio.ini` ein Env wie `[env:affi]` mit `-Ifiguren/<id>` anlegen und bauen.
 6. Tests mit der Figur: `FIGUR=figuren/<id> sh test/run.sh`
-
-Gemeinsam für alle Figuren sind noch: das Lese-Abenteuer in `content/abenteuer/` (erzählt von
-Hafermilch und Weide, passt also am besten zu Muhli) und die „bim-bam“-Melodie beim Ruf, sobald
-die Ritual-Belohnung da ist.

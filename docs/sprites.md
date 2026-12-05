@@ -3,7 +3,7 @@
 Die gemeinsamen Bilder (Menü, Symbole, Spiele, Wort-Bilder) stehen in `src/sprites.h`, erzeugt
 von `tools/make_placeholder_sprites.py`. Die Bilder der Figur (Stufen, Varianten, Ei) stehen in
 `figuren/<id>/figur_sprites.h`, erzeugt von `figuren/<id>/sprites.py` (bei Muhli
-`figuren/muhli/`). Zurzeit sind das Platzhalter; eigene Grafiken ersetzen sie nach und nach.
+`figuren/muhli/`). Die Skripte zeichnen einfache Pixel-Bilder; eigene Grafiken können sie ersetzen.
 
 ## Größen (aus docs/spieldesign.md)
 
@@ -33,9 +33,9 @@ Die Breite muss ein Vielfaches von 8 sein (8, 16, 24, 32).
    suchen (z. B. `fig_kind_happy_bits`)
    und nur den Inhalt zwischen `{` und `}` durch die Zahlen aus image2cpp ersetzen.
    Name und Größe im `Sprite`-Eintrag darunter bleiben gleich.
-4. **Auf das Board bringen** (Claude macht das): `pio run -t upload`.
+4. **Auf das Board bringen:** `pio run -t upload` (siehe [`erste-schritte.md`](erste-schritte.md)).
 
 **Achtung:** `tools/make_placeholder_sprites.py` überschreibt `src/sprites.h` komplett,
 `figuren/<id>/sprites.py` ebenso `figur_sprites.h`.
-Sobald echte Grafiken drin sind, das Skript nicht mehr laufen lassen – oder die
-Platzhalter im Skript durch eigene Bilder ersetzen.
+Sobald eigene Grafiken drin sind, das Skript nicht mehr laufen lassen – oder die
+Bilder gleich im Skript ersetzen.

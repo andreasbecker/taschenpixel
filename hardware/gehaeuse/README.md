@@ -14,4 +14,4 @@ gleich; nur die Vorderschale mit Ohren, Hörnern, Gesicht usw. ist je Figur ande
 Druck, Schrauben, Zusammenbau und Maße stehen in [`muhli/README.md`](muhli/README.md); die
 Anleitung gilt für alle Figuren gleich.
 
-**Stand 2026-12-05: gegen das 3D-Modell der Platine geprüft, noch nicht gedruckt.**
+**Stand: gegen das 3D-Modell der Platine geprüft, noch nicht gedruckt.**

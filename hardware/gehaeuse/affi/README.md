@@ -5,7 +5,7 @@
 Gleicher Kern wie das Muhli-Gehäuse: gleicher Umriss (56 × 70 mm), gleiche Schraubdome,
 Display-Halter, Tasten-Mulden und Öffnungen, gleiche Rückschale. Anders ist nur das Gesicht.
 
-**Stand 2026-12-05: Entwurf, gegen das 3D-Modell der Platine geprüft (keine Überschneidung),
+**Stand: Entwurf, gegen das 3D-Modell der Platine geprüft (keine Überschneidung),
 aber noch nicht gedruckt und nicht mit echter Platine ausprobiert.**
 
 ## Teile

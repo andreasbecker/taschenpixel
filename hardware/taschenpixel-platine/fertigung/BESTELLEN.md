@@ -4,8 +4,7 @@ Datei zum Hochladen: **`taschenpixel-platine-jlcpcb.zip`** (in diesem Ordner). S
 Gerber-Dateien (Kupfer, Lötstopplack, Bestückungsdruck vorne/hinten, Umriss) und die Bohrdaten.
 Die einzelnen Dateien liegen zusätzlich in `gerber/`.
 
-Erzeugt am 2026-12-05 aus `taschenpixel-platine.kicad_pcb` (DRC: 0 Fehler, 0 Warnungen; gegenüber 2026-12-04
-nur der neue Projektname „Taschenpixel“ auf der Rückseite).
+Erzeugt aus `taschenpixel-platine.kicad_pcb` (DRC: 0 Fehler, 0 Warnungen).
 Nach jeder Änderung an der Platine neu erzeugen (Befehle in der README, Abschnitt „Fertigung“).
 
 ## Schritt für Schritt

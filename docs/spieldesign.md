@@ -105,7 +105,7 @@ _Vorschlag, mit dem Kind abstimmen._
   Schule bis 15:00, damit es nicht stressig wird vor dem Losgehen.
 - **Vergessen?** Dann ist Muhli bis zum Abend etwas grummelig (Laune −1, einmalig).
   Mehr passiert nicht, am nächsten Morgen geht es neu los.
-- **Melk-Serie:** 7 Tage hintereinander gemolken → **Kuhglocke** als Accessoire
+- **Melk-Serie:** 7 Tage hintereinander gemolken → **Kuhglocke** als Belohnung
   (bimmelt bei jedem Ruf, eigenes Buzzer-Geräusch).
 
 ## 5. Entwicklung
@@ -113,17 +113,16 @@ _Vorschlag, mit dem Kind abstimmen._
 | Stufe | Dauer (ca.) | Was passiert |
 |---|---|---|
 | **Heuballen** | 5 Minuten | Wackelt, dann springt Muhli mit einem „Muh!“ heraus (statt Ei, Kühe schlüpfen nicht) |
-| **Baby-Kälbchen** | 1 Tag | Braucht oft Essen, schläft viel, gibt noch keine Milch, darf aber schon Minispiele spielen (2026-11-14) |
+| **Baby-Kälbchen** | 1 Tag | Braucht oft Essen, schläft viel, gibt noch keine Milch, darf aber schon Minispiele spielen |
 | **Kälbchen** | 2–3 Tage | Gibt ab jetzt Hafermilch |
 | **Jungkuh** | 3–4 Tage | |
-| **Kuh** | ab ~Tag 7 | Endform, je nach Pflegepunkten eine von **2–3 Varianten** |
+| **Kuh** | ab ~Tag 7 | Endform, je nach Pflegepunkten eine von **4 Varianten** |
 
-- Bei Kind → Teenie und Teenie → Erwachsen entscheiden die Pflegepunkte, welche Variante
-  entsteht (z.B. „Sportkuh“ bei vielen Spielen, „Kuschelkuh“ bei viel Kuscheln,
+- Beim Wechsel zur Kuh entscheiden die Pflegepunkte, welche Variante
+  entsteht ( „Sportkuh“ bei vielen Spielen, „Kuschelkuh“ bei viel Kuscheln,
   „Vielfraß-Kuh“ bei vielen Snacks, „Forscherkuh“ bei viel Lesen). Alle Varianten sind schön, keine ist eine „Strafe“.
 - **Keine Generationen:** Muhli bleibt die Kuh des Kindes und zieht nie aus. Als ausgewachsene
-  Kuh geht das Spiel einfach weiter (neue Abenteuer, Accessoires, Spiele). Im **Album**
-  (Abschnitt 9) sieht man alle Stufen, die Muhli schon durchlaufen hat.
+  Kuh geht das Spiel einfach weiter (neue Abenteuer, Spiele).
 - Für die Entwicklung gibt es eine Animation mit Glitzern und Melodie.
 
 ---
@@ -132,14 +131,14 @@ _Vorschlag, mit dem Kind abstimmen._
 
 | Symbol | Funktion |
 |---|---|
-| 🍎 **Essen** | Untermenü: Mahlzeit / Snack / (später gekaufte Leckereien). Ess-Animation. Ist es satt, schüttelt es den Kopf. |
+| 🍎 **Essen** | Untermenü: Mahlzeit / Snack / im Laden gekaufte Leckereien. Ess-Animation. Ist es satt, schüttelt es den Kopf. |
 | 📖 **Geschichte** | Lese-Abenteuer (siehe 7.2). Ein Buch-Symbol in der Statusleiste zeigt, dass ein neues Kapitel wartet. |
 | 🎮 **Spielhalle** | Liste der Minispiele (Abschnitt 6a) |
 | 🛁 **Putzen** | Häufchen wegwischen (Wisch-Animation von links nach rechts) |
 | 💊 **Medizin** | Nur wirksam, wenn krank |
 | 💡 **Licht** | Licht aus = Schlafen (Energie lädt). Auch automatisch zur Schlafenszeit. |
 | 📊 **Status** | Seiten durchblättern: Herzen pro Wert, Alter, Gewicht, Sterne |
-| ⚙ **Mehr** | Album (mit Bücherregal), Laden, Ton an/aus |
+| ⚙ **Mehr** | Laden, Hintergrund wählen, Ton an/aus |
 
 ### 6a. Minispiele (Spielhalle)
 
@@ -168,7 +167,7 @@ Nur jedes 2. Spiel kostet 1 Herz Energie. Bei Energie 0 sagt das Tierchen „Ich
 5. **Was passt?** (A/B/C = drei Bilder)
    Lese-Spiel, Details in 7.3.
 
-**V2 (später):**
+**Weitere Spiele:**
 
 6. **Rechen-Hüpfer** (A/B/C = drei Antworten)
    Aufgabe wie „4 + 3 = ?“ oben, drei Antworten unten. Zahlenraum einstellbar im
@@ -177,7 +176,7 @@ Nur jedes 2. Spiel kostet 1 Herz Energie. Bei Energie 0 sagt das Tierchen „Ich
    „Warte… warte… JETZT!“ → schnell B drücken. Zu früh = ausgetrickst (lustige Animation).
    Bestzeit wird gespeichert.
 8. **Flatter-Vogel** (B = flattern)
-   Durch Lücken in Röhren fliegen. Schwerer, eher für später.
+   Durch Lücken in Röhren fliegen. Das schwerste Spiel.
 
 **Highscores** für jedes Spiel speichern; ein neuer Rekord bekommt eine eigene Fanfare.
 
@@ -230,22 +229,18 @@ Entscheidungen** geprüft. Beim Lesen gibt es nie ein Zeitlimit.
 - **Mindestens eine Entscheidung pro Kapitel**, z.B. „Geht {name} in die Höhle oder
   zum See?“ (A = Höhle, C = See). Die Wahl verändert die nächsten Seiten. Die Wege laufen
   danach wieder zusammen, damit die Textmenge überschaubar bleibt. Gewählte Entscheidungen
-  werden gespeichert und können später wieder auftauchen („Weißt du noch, die Höhle?“).
+  werden gespeichert.
 - **Am Ende jedes Kapitels eine Verständnisfrage** mit 3 Bildern, z.B. „Was hat {name}
   im Wald gefunden?“
   - Richtig: 2 Sterne.
   - Falsch: Das Kind darf zurückblättern und nachlesen, dann nochmal antworten (1 Stern).
-- Ein Abenteuer hat ca. 7–10 Kapitel. Am Ende gibt es einen **Schatz**: ein besonderes
-  Accessoire, das man nicht im Laden kaufen kann.
-- Gelesene Abenteuer stehen im **Bücherregal** (im Album) und können erneut gelesen werden.
+- Ein Abenteuer hat ca. 7–10 Kapitel. Am Ende gibt es einen **Schatz**, z. B. den
+  Forscherhut, den die Figur ab dann trägt.
+- Gelesene Kapitel stehen im **Buch** und können erneut gelesen werden.
 - **Datenformat:** Seiten mit ID, Text, optionalem Bild und optionalen Auswahlmöglichkeiten
-  (Text + Ziel-Seite) sowie Verständnisfrage (Text, richtiges Bild, falsche Bilder).
-  Claude Code wählt ein Format, das sich gut von Hand schreiben lässt (z.B. Markdown oder
-  JSON im Ordner `content/`, beim Build in ein C-Array umgewandelt). Zum Start baut Claude
-  Code nur ein kurzes Test-Kapitel. Die echte Geschichte entsteht im Chat mit den Ideen des Kindes.
-- **Erstes Abenteuer inkl. Formatvorschlag:** `content/abenteuer/01-giftige-tiere.md`.
-  Claude Code soll genau dieses Format parsen können (Build-Skript, z.B. Python,
-  erzeugt daraus ein C-Array).
+  (Text + Ziel-Seite) sowie Verständnisfrage (Text, richtiges Bild, falsche Bilder), als
+  Markdown in `content/abenteuer/`. Das Build-Skript `tools/make_content.py` macht daraus
+  C-Arrays. Beispiel und Vorlage: `content/abenteuer/01-giftige-tiere.md`.
 
 ### 7.3 „Was passt?“ (Lese-Spiel in der Spielhalle)
 
@@ -264,8 +259,8 @@ Entscheidungen** geprüft. Beim Lesen gibt es nie ein Zeitlimit.
      Diese Bilder werden aus Einzel-Sprites zusammengesetzt (Katze + Tisch an
      unterschiedlicher Position, Apfel mehrfach gezeichnet). Das spart viel Zeichenarbeit.
 - **Wortliste** als Datei: Wort oder Satz, Bild-ID(s), Stufe. So können wir z.B. Lernwörter
-  aus der Schule ergänzen. Später (V3) über die WLAN-Webseite pflegbar.
-- Bilder möglichst wiederverwenden (Essen, Accessoires, Hintergründe). Neue malt das Kind.
+  aus der Schule ergänzen.
+- Bilder möglichst wiederverwenden (Essen, Hintergründe). Neue malt das Kind.
 
 ---
 
@@ -284,18 +279,14 @@ Entscheidungen** geprüft. Beim Lesen gibt es nie ein Zeitlimit.
 
 ---
 
-## 9. Sterne, Laden und Album
+## 9. Sterne und Laden
 
 - **Sterne ★** verdient man mit Minispielen (und ein paar pro Tag für gute Pflege).
 - **Laden** (unter ⚙ Mehr): Mit Sternen kauft man
   - Leckereien (Möhre, Apfel, Kuchen …: je eigene Ess-Animation, Laune +1 bis +2)
   - Lolly (8 ★): Energie +1, zählt aber wie 2 Snacks → zwei kurz hintereinander machen Bauchweh
   - **Milchstand:** Hafermilch-Flaschen gegen Sterne tauschen (1 Flasche = 3 Sterne)
-  - **Accessoires**: Mütze, Brille, Krone, Fliege … werden als kleines Overlay-Sprite
-    auf das Tierchen gezeichnet. Für Kinder in diesem Alter ein großer Ansporn.
   - Hintergründe für die Spielfläche (Wiese, Weltraum, Unterwasser)
-- **Album**: Jede erreichte Entwicklungsstufe/Variante wird freigeschaltet und kann
-  angesehen werden (Sammel-Motivation), dazu Bücherregal und Forscherbuch.
 
 ---
 
@@ -303,40 +294,18 @@ Entscheidungen** geprüft. Beim Lesen gibt es nie ein Zeitlimit.
 
 Nicht für das Kind gedacht, kein Passwort nötig, die Tastenkombination reicht.
 
-- Uhrzeit / WLAN-Zeit neu holen
-- Schlafens- und Schulzeiten einstellen
 - **Zeitraffer** (×1 / ×10 / ×60): zum Testen von Hunger, Entwicklung usw.
-- Werte direkt setzen (Debug)
-- Rechenspiel-Schwierigkeit
-- Lesestufe für „Was passt?“ und Lese-Statistik (welche Wörter/Sätze oft falsch waren)
-- Nächstes Kapitel sofort freischalten (zum Testen)
-- Lautstärke (laut / leise / aus)
-- Spielstand zurücksetzen (mit Sicherheitsabfrage: „Wirklich? B 3 s halten“)
-- Akkuspannung und Firmware-Version anzeigen
+- Uhrzeit, Schlafenszeit, Schulzeit, Schule an / Ferien
+- Lesestufe für „Was passt?“, Rechenstufe für den Rechen-Hüpfer
+- Werte direkt setzen (auch die Entwicklungsstufe)
+- Info: Firmware-Version, Akkuspannung, WLAN-Zustand (B holt die Uhrzeit per WLAN)
+- WLAN an: Webseite im Heimnetz und Update übers WLAN
+- Schriftproben und Lesetest (Test-Kapitel)
+- Neues Spiel (mit Sicherheitsabfrage: B 3 s halten)
 
 ---
 
-## 11. Was das Kind entscheidet ✏️
-
-Hier tragen wir die Ideen des Kindes ein, sobald sie feststehen.
-
-- **Name des Tierchens:** **Muhli** ✅ (Standardname; `{name}` in Texten wird dadurch ersetzt)
-- **Was für ein Wesen ist es?** **Eine kleine Kuh** ✅, schwarz-weiß gefleckt (ideal fürs
-  monochrome Display). Besonderheit: **gibt Hafermilch, wenn sie morgens gemolken wird** ✅
-  (siehe 4a).
-- **Lieblingsessen** (wird die „Mahlzeit“-Grafik): _(offen)_
-- **Lieblingssnack:** **australische Gummibärchen** ✅ (Snack-Grafik im Essen-Menü,
-  kommen auch im ersten Lese-Abenteuer vor)
-- **Die 2–3 Erwachsenen-Varianten:** _(offen)_
-- **Erkennungsmelodie** (beim Schlüpfen, beim Einschalten): _(offen; das Kind kann sie auf dem
-  Gerät im Melodie-Memory-Modus „komponieren“, oder wir nehmen ein Kinderlied)_
-- **Gehäusefarbe / Form:** _(offen)_
-- **Worum geht es im ersten Lese-Abenteuer?** _(offen: z.B. Schatzsuche, Weltraumreise,
-  Ausflug in den Dschungel …)_
-- **Lieblingswörter**, die im Lese-Spiel vorkommen sollen: _(offen)_
-- **Lese-Schrift:** Schrift 2 „wie im Buch“ (U8g2 `helvR10`) ✅ (auf dem Gerät verglichen, 2026-11-14)
-
-### Pixel-Art-Vorgaben für eigene Zeichnungen
+## 11. Eigene Zeichnungen
 
 | Was | Größe | Anzahl Bilder |
 |---|---|---|
@@ -344,24 +313,9 @@ Hier tragen wir die Ideen des Kindes ein, sobald sie feststehen.
 | Heuballen | 24 × 24 px | 2 (normal, wackelnd) |
 | Menü-Symbole | 16 × 16 px | 8 |
 | Essen/Snacks | 12 × 12 px | je 1 |
-| Accessoires | 16 × 12 px | je 1 |
+| Hut, Glocke (Belohnungen) | 16 × 12 px | je 1 |
 | Wort-Bilder (Lese-Spiel, Wünsche, Geschichte) | 24 × 24 px | je Wort 1 |
 
 Tipp: Auf Karopapier ein 32×32-Quadrat aufmalen, jedes Kästchen ist ein Pixel
 (nur schwarz oder weiß). Dann in **Piskel** nachzeichnen und über **image2cpp** in ein
-C-Array umwandeln. Platzhalter-Grafiken baut Claude Code, bis eigene Bilder fertig sind.
-
----
-
-## 12. Meilensteine
-
-1. **V1 Grundspiel:** Heuballen → Baby-Kälbchen → Kälbchen, Melken, Essen, Putzen, Licht, Status, Kuscheln,
-   Speicherung, Deep Sleep, Ruhezeiten, Eltern-Menü mit Zeitraffer
-2. **V1 Spiele:** Links/Rechts, Obstregen, Hüpfer, Melodie-Memory + Sterne
-3. **V1 Lesen:** Wunsch-Sprechblasen, „Was passt?“ Stufe 1–2, Lese-Abenteuer-Engine mit
-   Test-Kapitel, danach das erste echte Abenteuer
-4. **V2:** „Was passt?“ Stufe 3, alle Entwicklungsstufen, Laden, Accessoires, Album, weitere Minispiele
-5. **V3 (Ideen):**
-   - Kleine Webseite im WLAN, auf der die Eltern den Zustand sehen
-   - Zwei Geräte „besuchen“ sich per Bluetooth und spielen gegeneinander
-   - Home-Assistant-Anbindung (z.B. Tierchen sagt „Gute Nacht“, wenn das Licht ausgeht)
+C-Array umwandeln. Wie ein Bild ins Spiel kommt: [`sprites.md`](sprites.md).

@@ -48,7 +48,13 @@ Vor dem ersten Verdrahten einmal mit dem eigenen Board abgleichen.
 
 ## Schritt 1 – keine Verdrahtung
 
-Nur USB-C-Kabel. Testprogramm lässt die blaue Onboard-LED blinken.
+Nur USB-C-Kabel. Die Firmware aufspielen (siehe [`erste-schritte.md`](erste-schritte.md)). Im
+Serial Monitor (`pio device monitor`) erscheint nach einem Druck auf RESET z. B.
+`Muhli startet (…)`. Damit ist klar: Board, Kabel und Software funktionieren.
+
+Hinweis für alle Schritte: Die Firmware ist schon das ganze Spiel. Nach 30 s ohne Tastendruck
+geht das Display aus und das Board schläft; solange noch keine Taster dran sind, weckt es ein
+Druck auf RESET (oder USB ab- und wieder anstecken).
 
 ## Schritt 2 – Display (SH1106, I2C)
 
@@ -126,7 +132,7 @@ verkabeln, nie nach einer Skizze. Ein vertauschtes VCC/GND kann das Display zers
 
 1. [ ] USB-Kabel war während des Verkabelns **abgezogen**.
 2. [ ] Display hat **4 Pins** (VCC, GND, SCL, SDA). Hat es 6–7 Pins, ist es ein
-       SPI-Display → stoppen und melden.
+       SPI-Display → passt nicht zu dieser Anleitung, ein I2C-Display mit 4 Pins besorgen.
 3. [ ] Rotes Kabel zur Schiene kommt von **3V3** (Spalte 5), **nicht von 5V** (Spalte 3).
        In Spalte 3 (5V) steckt **kein** Kabel.
 4. [ ] Display-VCC hängt an `+`, Display-GND an `−` – **laut Aufdruck auf dem Display**.
@@ -142,18 +148,16 @@ verkabeln, nie nach einer Skizze. Ein vertauschtes VCC/GND kann das Display zers
 
 ### Woran man erkennt, dass es klappt
 
-- Display zeigt **„Hallo“** mit Rahmen, unten hüpft ein Ball hin und her.
-- Serial Monitor (`pio device monitor`) zeigt `I2C-Gerät gefunden: 0x3C` und
-  `Display initialisiert`.
+- Das Display zeigt das Spiel: oben die Statusleiste, in der Mitte wackelt das Ei (bei Muhli ein
+  Heuballen), unten die Menüleiste.
 
 ### Wenn nicht
 
 | Symptom | Ursache / Prüfen |
 |---|---|
-| Serial: „Kein I2C-Gerät gefunden“ | Strom: Multimeter auf V=, rote Spitze an Display-VCC, schwarze an GND → ca. **3,3 V**? Wenn 0 V: Schienen-Lücke, Kabel sitzt nicht. Wenn 3,3 V: SDA/SCL vertauscht oder in falscher Spalte. |
-| Serial: Gerät gefunden, Display bleibt dunkel | USB-Kabel einmal ab- und anstecken (Display wird nur beim Start eingerichtet). Sonst melden. |
-| Bild verschoben, rechts ein Streifen „Pixelrauschen“ | Display hat doch einen SSD1306-Controller → melden, Konstruktor tauschen. |
-| Gerät unter **0x3D** gefunden | Kein Problem, das Programm übernimmt die Adresse automatisch. |
+| Display bleibt dunkel | Strom: Multimeter auf V=, rote Spitze an Display-VCC, schwarze an GND → ca. **3,3 V**? Wenn 0 V: Schienen-Lücke, Kabel sitzt nicht. Wenn 3,3 V: SDA/SCL vertauscht oder in falscher Spalte. Danach RESET drücken (das Display wird nur beim Start eingerichtet). |
+| Bild verschoben, rechts ein Streifen „Pixelrauschen“ | Display hat einen SSD1306-Controller statt SH1106 → in `src/display.cpp` den Konstruktor `U8G2_SH1106_128X64_NONAME_F_HW_I2C` durch `U8G2_SSD1306_128X64_NONAME_F_HW_I2C` ersetzen. |
+| Display bleibt dunkel, obwohl 3,3 V anliegen und SDA/SCL stimmen | Manche Displays haben die Adresse 0x3D (Lötbrücke auf der Rückseite, Aufdruck „0x78/0x7A“). Brücke auf 0x3C (0x78) umlöten. |
 | Display oder Board wird **warm/heiß** oder riecht | **Sofort USB abziehen.** Fast immer VCC/GND vertauscht oder 5V statt 3V3. |
 
 ## Schritt 3 – Taster
@@ -244,20 +248,18 @@ verschiedenen Stellen, also kein Problem – nur beim Nachverfolgen aufpassen.
 
 ### Woran man erkennt, dass es klappt
 
-- Display zeigt oben drei Kästchen **A B C**. Solange eine Taste gedrückt ist,
-  wird ihr Kästchen weiß.
-- Kurz drücken → „A kurz“, mindestens 0,7 s halten → „A lang“ (erscheint schon
-  beim Halten). Der Zähler zählt jedes Ereignis genau **einmal**.
-- Serial Monitor zeigt z. B. `#3: Taste B kurz`.
+- Ein Tastendruck weckt das Display wieder auf.
+- **A** schiebt die Auswahl in der Menüleiste unten nach rechts, **B** öffnet den Punkt,
+  **C** geht zurück. Jeder Druck zählt genau **einmal**.
 
 ### Wenn nicht
 
 | Symptom | Ursache / Prüfen |
 |---|---|
-| Kästchen dauerhaft weiß, ohne Drücken | GPIO hängt direkt an GND: Kabel liegen nicht diagonal, oder GPIO-Kabel steckt in einer GND-Spalte. |
-| Kästchen reagiert gar nicht | GPIO-Kabel in falscher Spalte/Hälfte (Spalte 3: unten!), oder GND-Kabel fehlt. |
+| Auswahl springt von allein weiter, Display geht nicht mehr aus | GPIO hängt dauerhaft an GND: Kabel liegen nicht diagonal, oder GPIO-Kabel steckt in einer GND-Spalte. |
+| Taste reagiert gar nicht | GPIO-Kabel in falscher Spalte/Hälfte (Spalte 3: unten!), oder GND-Kabel fehlt. |
 | Falsche Taste reagiert (A statt C …) | Grüne Kabel vertauscht – ungefährlich, einfach umstecken. |
-| Ein Druck zählt doppelt | Wackelkontakt am Taster oder Kabel – fester eindrücken. Sonst melden (Entprellzeit erhöhen). |
+| Ein Druck zählt doppelt | Wackelkontakt am Taster oder Kabel – fester eindrücken. Sonst in `src/input.h` `DEBOUNCE_MS` erhöhen. |
 
 ## Schritt 4 – Buzzer
 
@@ -361,16 +363,15 @@ unten: **links C (Collector), Mitte B (Basis), rechts E (Emitter)**.
 
 ### Woran man erkennt, dass es klappt
 
-- Direkt nach dem Einstecken: kurzer aufsteigender **Jubel-Jingle**.
-- Taste **A**: „Alle meine Entchen“, **B**: kurzer Piep, **C**: trauriger Jingle,
-  **B lang**: stumm an/aus („STUMM“ oben rechts).
-- Das Display zeigt „Spielt: …“, solange eine Melodie läuft.
+- Jeder Tastendruck gibt einen kurzen **Klick**.
+- Im Spiel gibt es Melodien, z. B. beim Essen (Menü-Apfel → Mahlzeit).
+- **C lang** (1 s halten) schaltet den Ton aus und wieder an.
 
 ### Wenn nicht
 
 | Symptom | Ursache / Prüfen |
 |---|---|
-| Völlig still, Display zeigt „Spielt“ | Buzzer-Beine in falschen Spalten, Widerstand nicht in Spalte 8 unten, GND-Kabel fehlt. Ist „STUMM“ an? → B lang drücken. |
+| Völlig still | Buzzer-Beine in falschen Spalten, Widerstand nicht in Spalte 8 unten, GND-Kabel fehlt. Ist der Ton aus? → C lang drücken. |
 | Nur ein Klicken statt Tönen | Vermutlich ein **aktiver** Buzzer (hat eigene Elektronik, spielt nur einen festen Ton) → anderen Buzzer nehmen. |
 | Sehr leise | Variante A mit magnetischem Buzzer → Variante B. Oder Piezo hinter Transistor (Variante B) → Variante A. |
 | Board startet neu / USB trennt beim Ton | Magnetischer Buzzer hängt direkt am GPIO → sofort abziehen, Variante B bauen. |
@@ -383,9 +384,9 @@ bleiben dabei aktiv, auf dem Breadboard ist nichts zu ändern.
 
 Für das fertige Gerät empfiehlt Espressif zusätzlich je einen **10-kΩ-Widerstand
 von jedem Taster-GPIO nach 3V3** (externe Pull-ups), weil das Wecken auf LOW damit
-unempfindlicher gegen Störungen ist. Kommt beim Löten der Platine dazu.
+unempfindlicher gegen Störungen ist. Die eigene Platine hat sie schon drauf.
 
-## Schritt 7 – Akku (geplant – erst aufbauen, wenn Regler geprüft und Teile da sind)
+## Schritt 7 – Akku
 
 ### Das Prinzip
 
@@ -413,7 +414,7 @@ unempfindlicher gegen Störungen ist. Kommt beim Löten der Platine dazu.
   halbiert die Akkuspannung (4,2 V → 2,1 V). Er sitzt **hinter** dem Schalter, damit er
   im ausgeschalteten Zustand keinen Strom zieht. Der 100-nF-Kondensator glättet die Messung.
 
-### Messung 1 (geht schon jetzt): Hat das Board eine Diode am USB?
+### Messung 1: Hat das Board eine Diode am USB?
 
 Nur USB-Kabel am Board, sonst nichts geändert. Multimeter auf **V=** (20-V-Bereich):
 schwarze Spitze an **G**, rote an **5V**.
@@ -423,14 +424,14 @@ schwarze Spitze an **G**, rote an **5V**.
 | **4,6–4,8 V** | Board hat eine Diode zwischen USB und 5V-Pin. Unsere 1N5817 ist dann doppelte Sicherheit (bleibt trotzdem drin). |
 | **5,0–5,2 V** | Keine Diode auf dem Board → unsere **1N5817 ist Pflicht**. |
 
-**Ergebnis im Prototyp (2026-11-14): 5,1 V → die 1N5817 ist Pflicht.**
+**Im Prototyp waren es 5,1 V → die 1N5817 ist Pflicht.**
 Ohne sie nie gleichzeitig Akku (Schalter EIN) und USB am Board anschließen.
 
 ### Vorher prüfen: Spannungsregler des SuperMini
 
 Auf der Oberseite, nahe der USB-Buchse, sitzt ein kleiner Chip mit 5 (selten 3) Beinchen
 und einem kurzen Aufdruck (z. B. „6211…“, „65…“, „662K“, „4A2D“). **Aufdruck ablesen oder
-scharf fotografieren und Claude zeigen.** Davon hängt ab, wie weit der Akku leer werden
+scharf fotografieren und das Datenblatt suchen (oder Claude Code fragen).** Davon hängt ab, wie weit der Akku leer werden
 darf, bevor die 3,3 V einbrechen.
 
 ### Löten nötig
@@ -476,25 +477,23 @@ Nach wie vor gilt: **nichts von 5V an einen GPIO oder an die 3V3-Schiene.**
                                               [ LiPo ]
 ```
 
-**Im Prototyp gesteckt (2026-11-17, Schritt 7b, noch ohne Akku):** Schalter in Reihe a
-(EIN-Bein in Spalte 14, per Durchgangsprüfer bestimmt), Diode Reihe b, 220 kΩ 14→10 flach in
-Reihe e. Test mit USB am Board: Spalte 17 = 5,1 V, Spalte 14 = 0 V (Diode sperrt richtig),
-Spalte 10 = 0 V.
+Tipp: Welches Schalterbein „EIN“ ist, mit dem Durchgangsprüfer bestimmen und dieses Bein in
+Spalte 14 stecken. Test mit USB am Board, noch ohne Akku: Spalte 17 = ca. 5,1 V, Spalte 14 = 0 V
+(die Diode sperrt richtig), Spalte 10 = 0 V.
 
-**Schritt 7c – erster Akkubetrieb (2026-11-17, beide USB ab, Akku halb voll):**
+**Messwerte aus dem Prototyp (beide USB ab, Akku halb voll)** zum Vergleich:
 
 | Messpunkt | gemessen | Bewertung |
 |---|---|---|
-| BAT am Charger | 3,89 V | Referenz für die Akku-mV-Anzeige; ob das Laden klappt, ist noch offen |
+| BAT am Charger | 3,89 V | Referenz für die Akku-mV-Anzeige |
 | Spalte 14 (nach Schalter) | 3,89 V | Schalter ohne Verlust ✓ |
 | Spalte 3 (5V-Pin, nach Diode) | 3,71 V | Diode verliert 0,18 V (Schottky bei kleinem Strom) ✓ |
 | Spalte 5 (3V3) | 3,31 V | Regler „VAVF“ regelt sauber ✓ |
 | Spalte 10 (Teiler) | 1,91 V | ≈ halbe Akkuspannung (Multimeter belastet etwas) ✓ |
-| Eltern-Menü Akku-mV | 3786 mV | 104 mV (2,7 %) zu niedrig → `AKKU_TEILER` 2,0 → 2,055 (Firmware 0.27.2) |
+| Eltern-Menü Akku-mV | 3786 mV | 2,7 % zu niedrig → deshalb steht `AKKU_TEILER` in `balance.h` auf 2,055 statt 2,0 |
 
-Mit 0.27.2 zeigt das Eltern-Menü 3933 mV bei 3,89 V an BAT (+43 mV). Der ADC streut zwischen
-Messungen um ca. ±1 %; Entscheidung: so lassen (Abschalten dann bei echten ~3,36 V,
-der Regler liefert dort noch ca. 3,1 V – unkritisch).
+Der ADC streut zwischen Messungen um ca. ±1 %. Weicht die Anzeige bei dir deutlich ab, `AKKU_TEILER`
+in `src/balance.h` anpassen (gemessene BAT-Spannung ÷ angezeigte Spannung × alter Wert).
 
 ### Checkliste vor dem ersten Einschalten
 
@@ -503,11 +502,9 @@ der Regler liefert dort noch ca. 3,1 V – unkritisch).
        neben der JST-Buchse **+** und **−** aufgedruckt. Das **rote** Akkukabel muss auf
        der **+**-Seite landen. Stecker des Akkus daneben halten und vergleichen.
        Passt es nicht: **nicht einstecken!** (JST-Stecker verschiedener Hersteller sind
-       oft verkehrt herum belegt – dann melden, die Kontakte lassen sich umstecken.)
-       **Im Prototyp (2026-11-17): Akku-Stecker war verpolt → beide Kontakte im JST-Gehäuse
-       getauscht (Zunge im Seitenfenster mit Nadel runterdrücken, Kontakt herausziehen,
-       immer nur einer auf einmal, blanken Kontakt mit Klebeband sichern). Danach
-       3,9 V positiv am Stecker gemessen.**
+       oft verkehrt herum belegt.) Die Kontakte lassen sich umstecken: Zunge im Seitenfenster
+       des JST-Gehäuses mit einer Nadel herunterdrücken, Kontakt herausziehen, immer nur einen
+       auf einmal, den blanken Kontakt mit Klebeband sichern. Danach am Stecker nachmessen.
 3. [ ] Nach dem Einstecken: Multimeter V=, rote Spitze an **BAT**, schwarze an **GND**
        des Chargers → **positiv** 3,6–4,2 V.
 4. [ ] Diode: **Ring zeigt zur 5V-Seite** (Spalte 17 → Kabel zu Spalte 3).
@@ -536,7 +533,7 @@ der Regler liefert dort noch ca. 3,1 V – unkritisch).
 | Kein Batterie-Symbol | Teiler fehlt/falsch, GPIO 0 misst unter 2,5 V × ½ → Verdrahtung Spalte 10/14 prüfen |
 | Irgendetwas wird warm | **Sofort Schalter AUS**, Akku abziehen, Polarität prüfen |
 
-### Strommessung (2026-11-17, Akku 3,89 V, Multimeter statt Schalter zwischen Spalte 13 und 14)
+### Strommessung im Prototyp (Akku 3,89 V, Multimeter statt Schalter zwischen Spalte 13 und 14)
 
 | Zustand | Strom |
 |---|---|
@@ -547,34 +544,19 @@ Etwa 0,4 mA zu viel. Verdächtig: Display-Modul (eigener Regler/Pull-ups), Onboa
 Rechnung: 1 h Spielen pro Tag ≈ 35 mAh + 23 h Schlaf ≈ 11 mAh → Akku (250 mAh) hält ca. 5 Tage;
 mit 30 µA Schlafstrom wären es ca. 7 Tage, ganz ohne Spielen 22 Tage statt mehrerer Monate.
 
-**Test 2026-11-17:** Keine LED glimmt sichtbar. Display-VCC abgezogen → 0,46 mA (Display ist es
-nicht). Hauptverdacht: die RGB-LED an GPIO 8 ist eine WS2812 („intelligente“ LED), deren Steuerchip
-auch aus ca. 0,5–1 mA zieht – laut mischianti.org typisch für den „SuperMini Plus“
-(Standard-SuperMini ca. 43 µA). Abhilfe nur durch Auslöten der LED (dann GPIO 8 mit 10 kΩ
-nach 3V3 ziehen, weil Strapping-Pin).
-**Entscheidung (2026-11-17):** LED bleibt drin – Schlafstrom 0,47 mA wird akzeptiert.
+Keine LED glimmt sichtbar, mit abgezogenem Display-VCC sind es immer noch 0,46 mA – das Display
+ist es also nicht. Hauptverdacht: Manche SuperMini-Varianten („SuperMini Plus“) haben an GPIO 8
+eine RGB-LED vom Typ WS2812, deren Steuerchip auch ausgeschaltet ca. 0,5–1 mA zieht (laut
+mischianti.org; ein Standard-SuperMini schläft mit ca. 43 µA). Abhilfe nur durch Auslöten der LED
+(dann GPIO 8 mit 10 kΩ nach 3V3 ziehen, weil Strapping-Pin). Mit der LED hält der Akku ca. 5 Tage.
 
-## Finaler Innenaufbau (Plan B, beschlossen 2026-11-18)
+## Lochraster-Aufbau (Alternative zur eigenen Platine)
 
-Gehäuse bleibt **22 mm** dick. Lötplatine EPLZON (Steckbrett-Layout, je 5 Löcher pro Spalte und
-Hälfte verbunden, keine Stromschienen) wird **auf 11 Spalten gekürzt**. Darauf nur SuperMini,
-Diode, Spannungsteiler, Kondensator, 100-Ω-Buzzer-Widerstand. Alles andere hängt an Kabeln.
-
-Koordinaten: Mitte des Kuhkopfs = 0, x nach rechts, y nach oben (von vorne gesehen),
-z = Tiefe (Rückwand innen z = 2, Display-Rückseite z ≈ 14,5).
-
-| Teil | Lage x / y (mm) | z (mm) |
-|---|---|---|
-| Lötplatine (Lötseite nach hinten) | x −26…2, y −12,5…21 | 2–4,6 |
-| SuperMini (mit Plastikleiste) auf Platinenspalten P1–P8, USB-C nach links | USB-Spitze 1 mm in der linken Wand | bis 11,3 |
-| Akku 30×20×5 (hochkant, auf dem Boden) | x 2,6…22,6, y −13…17 | 2–7 |
-| Buzzer Ø 11,8 × 9,2 | Mitte x 12, y 25 | 2–11,2 |
-| Charger 23×19×7,3, USB-C nach unten | x ±11,5, y −32…−13 | 2–9,3 |
-| Taster 8 mm auf eigenem Halter | x −14/0/14, y −22 | Halter 13,4–15 |
-| Schalter | rechte Wand, y −5 (wie bisher) | |
-
-Höchstes Teil SuperMini (11,3) → 3,2 mm Luft bis zum Display. Knapp: Breite (je 0,5–1,5 mm
-zwischen Platine, Akku, Schalter), Platine oben links 0,6 mm zum Schraubdom.
+So ist der Prototyp dauerhaft aufgebaut: Eine Lötplatine im Steckbrett-Layout (z. B. EPLZON, je 5
+Löcher pro Spalte und Hälfte verbunden, keine Stromschienen), auf **11 Spalten** gekürzt. Darauf
+sitzen nur SuperMini, Diode, Spannungsteiler, Kondensator; Display, Taster, Buzzer, Schalter und
+Charger hängen an Kabeln. Wer die eigene Platine (`hardware/taschenpixel-platine/`) benutzt,
+braucht diesen Abschnitt nicht. Die Gehäuse in `hardware/gehaeuse/` passen nur zur eigenen Platine.
 
 Platinenspalten (P1 = USB-Seite), wie die Spalten 3–10 auf dem Steckbrett:
 
@@ -590,19 +572,10 @@ Platinenspalten (P1 = USB-Seite), wie die Spalten 3–10 auf dem Steckbrett:
 | P8 | GPIO 0 | GPIO 21 |
 | P9–P11 | frei (Diode, Teiler, GND-Sammelpunkt) | frei (Buzzer-Widerstand) |
 
-**Geändert 2026-11-18 nach einer Probe-Anordnung (Foto):** Akku oben quer (x ±15, y 12,8–32,8),
-Platine links (x −26…0, y −21…12,5), Buzzer rechts Mitte (15, 5), Charger rechts unten
-(x 4…27,5, y −21,5…−2,6, Lade-USB nach rechts), Schalter unten (Mitte x 10). Die Tabelle oben
-ist damit überholt; Maße der Öffnungen in CLAUDE.md „Gehäuse“.
-
-Ursprünglich geplante Gehäuse-Änderungen: Flash-USB-Schlitz links (ca. 12,5 × 7 mm, über der Trennebene), Lade-USB
-unten an die Charger-Buchse, Schalllöcher hinter den Buzzer, Halter für 8-mm-Taster, Stege für
-Platine/Akku/Charger.
-
 Charger: Lötbrücke „500mA“ **offen lassen** (sonst 500 mA Ladestrom, Akku verträgt 250 mA).
 Im Prototyp ist das GND-Kabel am Charger **blau**, BAT rot.
 
-### Lötplan Platine (Stand 2026-11-18)
+### Lötplan Lochrasterplatine
 
 SuperMini 2 Löcher nach **unten** versetzt (dann je Spalte oben 4, unten 1 Loch frei).
 Spalte P9 liegt halb unter dem SuperMini → bleibt **leer** (Teile dürfen darüber hinweg).
@@ -641,17 +614,10 @@ SuperMini-Pins oben in Loch 5, unten in Loch 2):
 | P10 | 1 R1, 2 Schalter (Etappe 3), 3 frei (weiße Brücke läuft drüber), 5 Diode Anode | 5 Diode Kathode (Ring), 4 rote Brücke (von hinten) |
 | P11 | 1 R1, 3 weiße Brücke, 4 Kondensator, 5 R2 | 5 R2, 4 Kondensator, 3 schwarze Brücke (von hinten), 2 Buzzer − (Etappe 3) |
 
-Etappe 1 und 2 gelötet und geprüft (2026-11-18): Flashen klappt, 3V3 = 3,30 V am USB, Brücken
-und Kurzschluss-Test ok, Diode 0,17 V / OL.
-**Charger defekt (2026-11-20):** Lädt nicht. Gemessen: Charger-5V 5,1 V; BAT mit Akku 3,68 V mit
-und ohne Lade-Kabel (kein Ladestrom); ohne Akku 4,3 V im Leerlauf, aber Muhli startet am Charger
-allein nicht (liefert keinen Strom). Tausch: BAT (rot) und GND (blau) am alten Charger ablöten, an
-den neuen anlöten, Lötbrücke „500mA“ offen, Akku einstecken (Rot auf +).
-
-Etappe 3 (Kabel nach außen) gelötet (2026-11-18): Muhli läuft an USB und auf Akku, Tasten und
-Ton gehen. Auf Akku: 5V-Pin (P10 unten) 3,7 V, 3V3 3,3 V, Eltern-Menü 3962 mV.
-
-Ins Gehäuse eingebaut (2026-11-19). Das gedruckte Gehäuse wurde von Hand nachgearbeitet.
+Reihenfolge: Etappe 1 SuperMini, Etappe 2 Diode, Teiler, Kondensator und Brücken, Etappe 3 die
+Kabel nach außen. Nach Etappe 2 prüfen: Flashen klappt, 3V3 = 3,3 V am USB, Durchgangsprüfer
+zwischen 5V und GND piept nicht, Diode in Durchlassrichtung ca. 0,17 V. Nach Etappe 3 läuft das
+Gerät an USB und auf Akku (5V-Pin ca. 3,7 V, 3V3 3,3 V).
 
 Kabel nach außen:
 
@@ -673,11 +639,11 @@ Kabel nach außen:
 
 Belegung P2 oben: Brücke von P11, Display-GND, Taster-GND, Charger-GND = alle 4 Löcher.
 
-## Schritt 29 – Elko für WLAN (nachrüsten auf der Platine)
+## Elko für WLAN (nur bei Bedarf, Lochrasterplatine)
 
-> **Stand 2026-11-19: nicht eingebaut.** Der Test auf Akku ohne Elko lief ohne Brownout.
-> Diese Anleitung nur benutzen, falls Muhli beim WLAN neu startet bzw. Info
-> „WLAN aus (Brownout)“ zeigt.
+> Meist nicht nötig: Im Prototyp lief WLAN auf Akku ohne Elko ohne Probleme. Diese Anleitung nur
+> benutzen, falls das Gerät beim WLAN neu startet bzw. Eltern-Menü → Info „WLAN aus (Brownout)“
+> zeigt. Auf der eigenen Platine ist der Platz C2 dafür vorgesehen.
 
 Warum: Beim Senden zieht WLAN kurz ~0,3 A. Der Akku liefert höchstens 0,5 A, dazu kommen
 Diode und Kabel – die Spannung am 5V-Pin kann kurz einbrechen, der ESP32 startet dann neu
@@ -726,26 +692,25 @@ liegt und nirgends gegen das Gehäuse drückt. Alternativ von der Rückseite ein
 ### Wenn nicht
 | Was | Prüfen |
 |---|---|
-| Muhli startet beim WLAN neu, Info zeigt „WLAN aus (Brownout)“ | Elko richtig angelötet? Spannung 5V-Pin auf Akku (sollte ≈ Akku − 0,2 V sein). Akku voll genug (≥ 3,7 V)? Sonst melden – dann Sendeleistung weiter senken. |
+| Muhli startet beim WLAN neu, Info zeigt „WLAN aus (Brownout)“ | Elko richtig angelötet? Spannung 5V-Pin auf Akku (sollte ≈ Akku − 0,2 V sein). Akku voll genug (≥ 3,7 V)? Sonst die WLAN-Sendeleistung (Modul `wlan`) weiter senken. |
 | Elko wird warm | Sofort ausschalten – falsch herum eingelötet. Neuen Elko richtig herum einsetzen. |
 | Kurzschluss-Piepen dauerhaft | Lötbrücke zwischen P10 und P11 unten suchen und mit Entlötlitze trennen. |
 
-## Schritt 32 – Eigene Platine (Variante A): Schaltplan
+## Eigene Platine: Schaltplan
 
-> **Stand 2026-12-04: Schaltplan fertig, ERC ohne Fehler. Platinenform und Platzierung
-> freigegeben (48 × 54 mm, Display steckt auf der Platine, Akku dahinter mit Kabel durch einen
-> Schlitz zur Charger-Buchse). Leiterbahnen und Beschriftung fertig, DRC ohne Fehler; Bestelldaten in
-> `hardware/taschenpixel-platine/fertigung/`, noch nicht bestellt.** Am Gerät
-> ändert sich nichts, bis die neue Platine gelötet ist. Details: README im Platinen-Ordner.
+> Die eigene Trägerplatine (48 × 54 mm, Display steckt auf der Platine, Akku dahinter mit Kabel
+> durch einen Schlitz zur Charger-Buchse) ersetzt Lochraster und Kabel. Bestelldaten in
+> `hardware/taschenpixel-platine/fertigung/`. **Noch nicht gefertigt und getestet.** Details:
+> README im Platinen-Ordner.
 
 KiCad-Projekt: `hardware/taschenpixel-platine/taschenpixel-platine.kicad_pro`, PDF:
 `hardware/taschenpixel-platine/taschenpixel-platine-schaltplan.pdf`. Bauteiltabelle, Abgleich mit dem
-Lötplan oben und offene Punkte: `hardware/taschenpixel-platine/README.md`.
+Lötplan oben: `hardware/taschenpixel-platine/README.md`.
 
-Die Verbindungen sind dieselben wie im „Lötplan Platine“ (Stand 2026-11-18/20). Statt Kabel und
+Die Verbindungen sind dieselben wie im „Lötplan Lochrasterplatine“. Statt Kabel und
 Brücken gibt es Netze:
 
-| Netz | Verbindet | Heute auf der Lochrasterplatine |
+| Netz | Verbindet | Auf der Lochrasterplatine |
 |---|---|---|
 | AKKU | Charger BAT, Schalter Mitte, Messpunkt TP1 | rotes Kabel Charger → Schalter |
 | AKKU_EIN | Schalter EIN-Bein, Diode Anode, R1 | P10 oben |
@@ -757,8 +722,8 @@ Brücken gibt es Netze:
 | SDA / SCL | GPIO 6 / GPIO 7, Display | Kabel zum Display |
 | BUZZER / BUZZER_R | GPIO 10 → 100 Ω → Buzzer + | 100 Ω im Kabel |
 
-Neu gegenüber heute: externe 10-kΩ-Pull-ups R3–R5 (Taster nach 3V3), Platz für den Elko C2
+Neu gegenüber der Lochrasterplatine: externe 10-kΩ-Pull-ups R3–R5 (Taster nach 3V3), Platz für den Elko C2
 (220 µF, unbestückt), Messpunkte TP1 BAT (vor dem Schalter, misst auch bei AUS), TP2 5V,
 TP3 3V3, TP4 GND, 4 Löcher für M2-Schrauben. Der Akku bleibt in der JST-Buchse des Chargers.
 Display-Stecker J1: **VCC, GND, SCL, SDA** (Pin 1 = VCC an 3V3), wie der Aufdruck auf dem
-Display (geprüft 2026-12-04).
+Display.

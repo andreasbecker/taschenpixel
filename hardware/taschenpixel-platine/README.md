@@ -1,10 +1,10 @@
-# Taschenpixel-Platine (Schritt 32, Variante A)
+# Taschenpixel-Platine
 
 Trägerplatine für die fertigen Module: ESP32-C3 SuperMini und Adafruit Micro-Lipo Charger
 USB-C (4410). Alle anderen Teile haben Beinchen (THT). Die Platine ist der feste Kern, die
 Gehäuse (Kuhkopf, Affe, …) werden an sie angepasst.
 
-**Stand 2026-12-05: Schaltplan fertig (ERC 0 Fehler / 0 Warnungen), Platzierung, Leiterbahnen
+**Stand: Schaltplan fertig (ERC 0 Fehler / 0 Warnungen), Platzierung, Leiterbahnen
 (Freerouting) und Beschriftung fertig, DRC 0 Fehler / 0 Warnungen (Platine = Schaltplan).
 Fertigungsdaten + Bestellhilfe in `fertigung/`. Noch nicht gefertigt und gelötet – also
 ungetestet.**
@@ -21,7 +21,6 @@ ungetestet.**
 | `lib/taschenpixel.pretty/` | eigene Footprints: SuperMini, Charger 4410 |
 | `lib/3d/*.wrl`, `lib/make_3d_models.py` | einfache Klötzchen-3D-Modelle für die eigenen Footprints (Skript erzeugt sie neu) |
 | `vorschau/platzierung-*.png` | 3D-Ansichten der Platzierung (mit/ohne Display, von der Seite, von hinten) |
-| `vorschau/3d-probe-*.png` | ältere grobe Probe-Anordnung (60 × 52 mm), überholt |
 | `sym-lib-table`, `fp-lib-table` | binden die eigenen Bibliotheken ins Projekt ein |
 | `taschenpixel-platine.kicad_pcb` | Platine: Umriss, Bauteile, Leiterbahnen, GND-Flächen |
 | `lib/platzierung.py` | setzt Umriss und Positionen (alle Maße an einer Stelle); mit KiCads Python ausführen |
@@ -38,26 +37,26 @@ ungetestet.**
 |---|---|---|---|---|
 | U1 | ESP32-C3 SuperMini | `taschenpixel:ESP32-C3_SuperMini_THT` (2 × 8, 2,54 mm, Reihen 15,24 mm auseinander) | siehe Pinbelegung unten | Modul mit eingelöteten Stiftleisten direkt in die Platine löten |
 | U2 | Adafruit Micro-Lipo USB-C (4410) | `taschenpixel:Adafruit_MicroLipo_USB-C_4410` (5 Lötpunkte, 2,54 mm) | 5 = BAT → AKKU, 4 = GND; 5V, D−, D+ frei | über 5-polige Stiftleiste aufgelötet; Lötbrücke „500mA“ offen lassen |
-| SW4 | C&K OS102011MA1QN1 (Ein/Aus, abgewinkelt) | `Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q` (3 Beine, 2 mm, + 2 Haltebeine) | 2 (Mitte) = AKKU, 3 = AKKU_EIN, 1 frei | Hebel zeigt seitlich aus der Platine (2026-12-04). Ersetzt den SS12D00G3 vom Steckbrett |
+| SW4 | C&K OS102011MA1QN1 (Ein/Aus, abgewinkelt) | `Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q` (3 Beine, 2 mm, + 2 Haltebeine) | 2 (Mitte) = AKKU, 3 = AKKU_EIN, 1 frei | Hebel zeigt seitlich aus der Platine. Ersetzt den SS12D00G3 vom Steckbrett |
 | D1 | 1N5817 | `Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal` | A = AKKU_EIN, K = +5V | **Ring (Kathode) zur 5V-Seite** |
 | R1, R2 | 220 kΩ | `R_Axial_DIN0207_…_P7.62mm_Horizontal` | R1: AKKU_EIN – AKKU_MESS, R2: AKKU_MESS – GND | Teiler 1:2 für GPIO 0 |
 | C1 | 100 nF | `C_Disc_D3.8mm_W2.6mm_P2.50mm` | AKKU_MESS – GND | Keramik, Aufdruck „104“ |
 | C2 | 220 µF 10 V | `CP_Radial_D6.3mm_P2.50mm` | +5V – GND | **unbestückt (DNP)**, nur bei WLAN-Brownout einlöten |
-| R3, R4, R5 | 10 kΩ | `R_Axial_DIN0207_…_P7.62mm_Horizontal` | +3V3 – TASTE_A/B/C | **neu:** externe Pull-ups |
-| SW1, SW2, SW3 | Taster 6 × 6 × **17 mm** | `Button_Switch_THT:SW_PUSH_6mm_H13mm` (gleiche Beinchen) | TASTE_A/B/C – GND | A links, B Mitte, C rechts; 17 mm hoch (2026-12-04) |
-| R6 | 100 Ω | `R_Axial_DIN0207_…_P7.62mm_Horizontal` | BUZZER – BUZZER_R | bisher im Kabel, jetzt auf der Platine |
-| BZ1 | Piezo passiv 12 mm | `Buzzer_Beeper:Buzzer_12x9.5RM7.6` | + = BUZZER_R, − = GND | Beinabstand 7,6 mm (gemessen 2026-12-04) |
-| J1 | Display SH1106 I2C | `PinSocket_1x04_P2.54mm_Vertical` (Buchsenleiste 8,5 mm, Display steckt direkt drauf) | 1 +3V3 (VCC), 2 GND, 3 SCL, 4 SDA | Reihenfolge wie Aufdruck am Display (geprüft 2026-12-04) |
-| TP1–TP4 | BAT, 5V, 3V3, GND | `TestPoint_THTPad_D2.0mm_Drill1.0mm` | AKKU, +5V, +3V3, GND | **neu:** Messpunkte; TP1 sitzt vor dem Schalter (misst den Akku auch bei AUS, z. B. beim Laden) |
-| H1–H4 | M2 | `MountingHole_2.2mm_M2` | – | **neu:** Befestigungslöcher, Gehäuse bekommen Dome |
+| R3, R4, R5 | 10 kΩ | `R_Axial_DIN0207_…_P7.62mm_Horizontal` | +3V3 – TASTE_A/B/C | externe Pull-ups |
+| SW1, SW2, SW3 | Taster 6 × 6 × **17 mm** | `Button_Switch_THT:SW_PUSH_6mm_H13mm` (gleiche Beinchen) | TASTE_A/B/C – GND | A links, B Mitte, C rechts; 17 mm hoch |
+| R6 | 100 Ω | `R_Axial_DIN0207_…_P7.62mm_Horizontal` | BUZZER – BUZZER_R | Vorwiderstand des Buzzers |
+| BZ1 | Piezo passiv 12 mm | `Buzzer_Beeper:Buzzer_12x9.5RM7.6` | + = BUZZER_R, − = GND | Beinabstand 7,6 mm |
+| J1 | Display SH1106 I2C | `PinSocket_1x04_P2.54mm_Vertical` (Buchsenleiste 8,5 mm, Display steckt direkt drauf) | 1 +3V3 (VCC), 2 GND, 3 SCL, 4 SDA | Reihenfolge wie Aufdruck am Display |
+| TP1–TP4 | BAT, 5V, 3V3, GND | `TestPoint_THTPad_D2.0mm_Drill1.0mm` | AKKU, +5V, +3V3, GND | Messpunkte; TP1 sitzt vor dem Schalter (misst den Akku auch bei AUS, z. B. beim Laden) |
+| H1–H4 | M2 | `MountingHole_2.2mm_M2` | – | Befestigungslöcher, die Gehäuse haben passende Dome |
 
 Pinbelegung U1 (wie `include/pins.h`): GPIO 6 = SDA, GPIO 7 = SCL, GPIO 3/4/5 = Taster A/B/C,
 GPIO 10 = Buzzer, GPIO 0 = AKKU_MESS, 5V-Pin = +5V (hinter D1), 3V3-Pin versorgt Display und
 Pull-ups. Frei (No-Connect): GPIO 1 (Reserve), GPIO 2/8/9 (Strapping), GPIO 20/21 (UART).
 
-## Abgleich mit docs/verdrahtung.md (Lötplan Stand 2026-11-18/20)
+## Abgleich mit dem Lochraster-Aufbau (`docs/verdrahtung.md`)
 
-| Verbindung heute (Lochraster + Kabel) | Schaltplan | ✓ |
+| Verbindung im Lochraster-Aufbau (mit Kabeln) | Schaltplan | ✓ |
 |---|---|---|
 | Charger BAT → Schalter Mitte | U2/5 → SW4/2 (Netz AKKU) | ✓ |
 | Charger GND → P2 oben (GND) | U2/4 → GND | ✓ |
@@ -75,27 +74,23 @@ Pull-ups. Frei (No-Connect): GPIO 1 (Reserve), GPIO 2/8/9 (Strapping), GPIO 20/2
 | Elko 220 µF (Schritt 29, nicht eingebaut) zwischen 5V hinter der Diode und GND | C2 +5V/GND, DNP | ✓ |
 | – | **neu:** R3–R5 Pull-ups, TP1–TP4, H1–H4 | neu |
 
-Keine Abweichung in den Verbindungen. Neu sind nur die Teile aus der Vorgabe (Pull-ups,
-Elko-Platz, Messpunkte, Löcher).
+Keine Abweichung in den Verbindungen. Dazu kommen nur Pull-ups, Elko-Platz, Messpunkte und
+Befestigungslöcher.
 
-## Offene Punkte vor dem Layout
+## Maße der Module (nachgemessen)
 
-1. ✅ **Display-Pinfolge** geklärt (Aufdruck am Display, 2026-12-04):
-   **VCC, GND, SCL, SDA**. J1 ist so angeschlossen. Beim Layout darauf achten, dass Pin 1 von J1
-   zum VCC-Stift des Displays zeigt.
-2. ✅ **SuperMini-Umriss** (2026-12-04): Die Platine ragt **2,5 mm** über die Stifte
-   (ab Mitte der ersten Stiftreihe auf der USB-Seite gerechnet). Footprint und 3D-Modell sind
-   angepasst: Umriss 18 × 22,52 mm von y −2,5 bis +20,02 mm (Pin 1 = 0); auf der anderen Seite
-   bleiben damit ca. 2,2 mm. Die USB-C-Buchse steht ca. 1 mm weiter vor.
-3. ✅ **Buzzer-Beinabstand** (2026-12-04): **7,6 mm**, passt zum Footprint
-   `Buzzer_12x9.5RM7.6`.
-4. ✅ **Schiebeschalter:** jetzt der abgewinkelte C&K OS102011MA1QN1 mit KiCads fertigem
-   Footprint (Bohrungen 0,9 mm für die Beinchen, 1,5 mm für die Haltebeine).
-5. **Charger-Befestigung:** siehe „Entscheidungen“ unten.
-6. **Firmware (später):** Mit externen Pull-ups kann die IDF-Option
+1. **Display-Pinfolge:** **VCC, GND, SCL, SDA** (Aufdruck am Display). Pin 1 von J1 zeigt zum
+   VCC-Stift des Displays.
+2. **SuperMini-Umriss:** Die Platine ragt **2,5 mm** über die Stifte (ab Mitte der ersten
+   Stiftreihe auf der USB-Seite gerechnet): Umriss 18 × 22,52 mm von y −2,5 bis +20,02 mm
+   (Pin 1 = 0); auf der anderen Seite bleiben ca. 2,2 mm. Die USB-C-Buchse steht ca. 1 mm weiter vor.
+3. **Buzzer-Beinabstand:** **7,6 mm**, passt zum Footprint `Buzzer_12x9.5RM7.6`.
+4. **Schiebeschalter:** der abgewinkelte C&K OS102011MA1QN1 mit KiCads fertigem Footprint
+   (Bohrungen 0,9 mm für die Beinchen, 1,5 mm für die Haltebeine).
+5. **Firmware:** Mit den externen Pull-ups könnte die IDF-Option
    `ESP_SLEEP_GPIO_ENABLE_INTERNAL_RESISTORS` aus. Muss nicht, schadet aber auch nicht.
 
-## Platinenform und Platzierung (2026-12-04, freigegeben)
+## Platinenform und Platzierung
 
 Koordinaten wie im Gehäuse: Platinenmitte = 0, x nach rechts, y nach oben, Ansicht von vorne.
 
@@ -108,7 +103,7 @@ Koordinaten wie im Gehäuse: Platinenmitte = 0, x nach rechts, y nach oben, Ansi
 - **SuperMini** links oben, USB-C zeigt nach **links** über den Rand (zum Flashen).
 - **Charger** rechts Mitte, USB-C zeigt nach **rechts** über den Rand (zum Laden). Seine
   JST-Buchse zeigt zur Platinenmitte; dort bleibt Platz für den Akku-Stecker.
-- **Taster A/B/C** unten bei x −14 / 0 / 14, y −21 (wie am Kuhkopf), Pull-ups direkt darunter.
+- **Taster A/B/C** unten bei x −14 / 0 / 14, y −21, Pull-ups direkt darunter.
 - **Ein/Aus-Schalter** abgewinkelt am linken Rand bei y −15: Der Hebel ragt 4 mm über die
   Platinenkante (bis x −27,9) und wird seitlich durch einen Schlitz im Gehäuse bedient.
 - **Akku-Teil** links unten: Diode, Teiler, 100 nF. Elko C2 unten Mitte.
@@ -126,16 +121,16 @@ Höhen ab Platinenoberseite:
 | Display: Buchsenleiste 8,5 + Stift-Plastik 2,5 → Display-Platine | 11,0 … 12,6 mm |
 | Display-Glas vorne | 14,5 mm |
 | Ein/Aus-Schalter (liegend) | ca. 3,5 mm |
-| Taster 6 × 6 × 17 mm | 17 mm → 2,5 mm über dem Glas; bei 2 mm Frontwand stehen sie 0,5 mm vor |
+| Taster 6 × 6 × 17 mm | 17 mm → 2,5 mm über dem Glas; im Gehäuse 1,5 mm über dem Boden der Tasten-Mulden |
 
-- **Akku hinter der Platine** (2026-12-04). Stecker und Kabel kommen durch den
+- **Akku hinter der Platine.** Stecker und Kabel kommen durch den
   **Kabelschlitz** 7 × 5 mm (x −7,5 … −0,5, y −8,5 … −3,5) nach vorne und stecken direkt in der
   JST-Buchse des Chargers, die zum Schlitz zeigt. Der Schlitz liegt unter dem Display: Zum
   Ein- und Ausstecken des Akkus das Display abziehen.
 
 Rückseite (Bild `vorschau/platzierung-hinten.png`): nur Lötstellen und Beinchen (Beinchen nach
 dem Löten auf ca. 1,5 mm kürzen). Der Akku darf die Lötstellen nicht berühren: dazwischen
-doppelseitiges Schaumklebeband (ca. 1 mm) oder Kapton-Band, besser eine Mulde in der Rückschale.
+doppelseitiges Schaumklebeband (ca. 1 mm) oder Kapton-Band.
 
 Tiefe von vorne nach hinten:
 
@@ -148,20 +143,17 @@ Tiefe von vorne nach hinten:
 | **innen zusammen** | **ca. 23,6** |
 | mit 2-mm-Wänden vorne und hinten | **ca. 28** |
 
-Das Gehäuse wird damit ca. 28 mm tief (Kuhkopf heute 22 mm).
+Die Gehäuse in [`../gehaeuse/`](../gehaeuse/) sind 27,6 mm tief.
 
-### Entscheidungen
+### Hinweise zum Aufbau
 
-1. ✅ **Akku:** hinter der Platine (2026-12-04), Kabel durch den Schlitz, siehe oben.
-2. ✅ **Taster-Höhe:** 6 × 6 × 17 mm (2026-12-04). Footprint bleibt, das 3D-Modell ist
-   für die Ansicht gestreckt. Ob sie 0,5 mm oder mehr vorstehen, legt später die Frontwand fest.
-3. ✅ **Ein/Aus-Schalter:** abgewinkelt, seitlich am linken Rand (2026-12-04). Welche
-   Hebelstellung EIN ist, beim Löten mit dem Messgerät prüfen und auf die Platine drucken.
-4. ✅ **Display-Lage:** Stiftreihe 1,4 mm unter der oberen Kante (gemessen 2026-12-04).
-5. **Charger-Halt:** Er hängt nur an der 5er-Stiftleiste. Die andere Seite liegt frei auf (bei
+1. **Taster:** 6 × 6 × 17 mm. Der Footprint ist derselbe wie bei 13 mm; das 3D-Modell ist nur
+   für die Ansicht gestreckt.
+2. **Ein/Aus-Schalter:** Welche Hebelstellung EIN ist, beim Löten mit dem Messgerät prüfen.
+3. **Charger-Halt:** Er hängt nur an der 5er-Stiftleiste. Die andere Seite liegt frei auf (bei
    Bedarf ein Tropfen Heißkleber oder ein 2,5-mm-Abstandshalter im Eckloch).
 
-## Leiterbahnen (2026-12-04)
+## Leiterbahnen
 
 Verlegt mit **Freerouting 2.6.0** (aus der KiCad-Erweiterung, `~/Documents/KiCad/10.0/3rdparty/
 plugins/app_freerouting_kicad-plugin/jar/`), das Java 25 braucht und deshalb im Docker-Container
@@ -199,7 +191,7 @@ venv mit `--system-site-packages` davon).
 - Bahnen laufen auch unter SuperMini, Charger und Buzzer durch. Das ist in Ordnung: Die Module
   sitzen 2,5 mm hoch auf ihren Stiftleisten, und der Lötstopplack isoliert.
 
-## Beschriftung und Fertigung (2026-12-04)
+## Beschriftung und Fertigung
 
 `lib/beschriftung.py` (nach `leiterbahnen.py flaechen`): Referenzen ausgeblendet, stattdessen
 Werte auf den Bauteilen (220k, 10k, 100Ω, 100n, 220µF, 1N5817), Pin-Namen an der Display-Buchse
