@@ -1,0 +1,22 @@
+.pio/
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
+include/wlan_geheim.h
+include/persoenlich.h
+# private Notizen für Claude Code (eigenes Gerät, Projektverlauf)
+CLAUDE.local.md
+update/
+src/web_seite.h
+# erzeugt aus content/ und figuren/<id>/content/ (je Figur anders, pio_content.py)
+src/inhalte_daten.h
+# KiCad: Sicherungen, Fenster-Einstellungen, Sperrdateien
+.mcp-backups/
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+
+# Info-/Werbevideo zum Projekt (privat, nicht veröffentlichen)
+video/

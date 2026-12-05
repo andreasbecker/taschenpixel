@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3ecdf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110d" media="(prefers-color-scheme: dark)">
+<title>Taschenpixel</title>
+<!--
+  Webseite des Taschenpixels (Schritt 30/31). Name, Stufen und Texte der Figur kommen aus
+  /api/zustand (figur). Wird von tools/make_web.py gzip-komprimiert nach
+  src/web_seite.h geschrieben und vom ESP32 ausgeliefert. Keine externen Dateien:
+  läuft auch ohne Internet im Heim-WLAN.
+  Ansehen ohne Gerät: web/index.html?demo im Browser öffnen.
+-->
+<style>
+:root{
+  /* Stall im Morgenlicht */
+  --hafermilch:#f3ecdf;      /* Grund */
+  --stroh:#fbf7ef;           /* Karten */
+  --stroh-tief:#ebe2d1;      /* eingelassene Flächen, Balken-Grund */
+  --fleck:#1f1a14;           /* Schrift */
+  --fleck-2:#5b5145;         /* zweite Ebene */
+  --fleck-3:#8a7e6e;         /* Beschriftungen */
+  --fleck-4:#b9ad9b;         /* inaktiv */
+  --kante:rgba(60,42,20,.12);
+  --kante-fest:rgba(60,42,20,.22);
+  --heu:#b7791f;             /* Sterne, Akzent */
+  --heu-hell:#f2dfb4;
+  --euter:#d4574f;           /* Herzen */
+  --euter-leer:#e6d6c6;
+  --weide:#3f7a3a;           /* alles gut */
+  --weide-hell:#dcebd2;
+  --achtung:#b4472f;
+  --achtung-hell:#f6ddd3;
+  --oled-rahmen:#0d0d0b;
+  --oled-pixel:#e8f1ff;
+  --oled-glanz:rgba(170,200,255,.55);
+  --r-klein:8px;--r:14px;--r-gross:20px;
+  --rund:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif;
+  --text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --hafermilch:#14110d;--stroh:#1d1914;--stroh-tief:#110e0b;
+  --fleck:#f1e9dc;--fleck-2:#c6baa8;--fleck-3:#8f8474;--fleck-4:#5a5145;
+  --kante:rgba(255,240,215,.08);--kante-fest:rgba(255,240,215,.16);
+  --heu:#e0a643;--heu-hell:#3a2c14;--euter:#f0716a;--euter-leer:#3a2f27;
+  --weide:#8bc27d;--weide-hell:#1f2e1b;--achtung:#f08a6c;--achtung-hell:#3a1f17;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--hafermilch);color:var(--fleck);font:15px/1.5 var(--text);
+  -webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+h1,h2,.zahl,.satz{font-family:var(--rund)}
+h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fleck-3);margin:0 0 12px}
+.leise{color:var(--fleck-3)}
+.tab{font-variant-numeric:tabular-nums}
+svg{display:block}
+
+/* Kopfzeile */
+.kopf{display:flex;align-items:center;justify-content:space-between;height:44px}
+.marke{font:700 20px/1 var(--rund);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.marke svg{width:22px;height:22px}
+.live{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fleck-3)}
+.punkt{width:8px;height:8px;border-radius:50%;background:var(--fleck-4)}
+.live.an .punkt{background:var(--weide);box-shadow:0 0 0 3px var(--weide-hell)}
+@media (prefers-reduced-motion:no-preference){.live.an .punkt{animation:puls 2.4s var(--ease) infinite}}
+@keyframes puls{50%{box-shadow:0 0 0 5px transparent}}
+
+/* Das echte Display */
+.geraet{margin:8px 0 0;background:var(--oled-rahmen);border-radius:var(--r-gross);padding:14px 14px 12px;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px -12px rgba(40,25,5,.45)}
+.oled{position:relative;border-radius:6px;background:#000;overflow:hidden;aspect-ratio:2/1}
+.oled canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;
+  filter:drop-shadow(0 0 1.5px var(--oled-glanz));transition:opacity .4s var(--ease)}
+.oled.schlaf canvas{opacity:.35}
+.oled .weg{position:absolute;inset:0;display:none;place-items:center;color:#8a8f99;font-size:13px}
+.oled.offline canvas{opacity:.15}.oled.offline .weg{display:grid}
+.tasten{display:flex;justify-content:center;gap:22px;margin-top:12px}
+.tasten span{width:14px;height:14px;border-radius:50%;background:#2a2a26;box-shadow:inset 0 -2px 0 #141412}
+
+/* Wie geht's */
+.lage{padding:20px 4px 4px}
+.satz{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lage .unter{margin:6px 0 0;color:var(--fleck-2);font-size:15px}
+.marken{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.marke-s{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--stroh-tief);color:var(--fleck-2)}
+.marke-s.achtung{background:var(--achtung-hell);color:var(--achtung)}
+.marke-s.gut{background:var(--weide-hell);color:var(--weide)}
+
+/* Karten */
+.karte{background:var(--stroh);border-radius:var(--r);padding:16px;margin-top:12px;
+  box-shadow:0 0 0 1px var(--kante)}
+.reihe{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+.reihe+.reihe{border-top:1px solid var(--kante)}
+.reihe .w{font-weight:600;text-align:right}
+
+/* Herzen */
+.herzen{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.herz-feld .name{font-size:13px;color:var(--fleck-2);font-weight:500;margin-bottom:4px}
+.herz-reihe{display:flex;gap:5px}
+.herz-reihe svg{width:21px;height:18px;fill:var(--euter);shape-rendering:crispEdges}
+.herz-reihe svg.leer{fill:var(--euter-leer)}
+.herz-feld.null .name{color:var(--achtung);font-weight:600}
+
+/* Wachsen */
+.pfad{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin:4px 0 14px}
+.pfad::before{content:"";position:absolute;left:10%;right:10%;top:9px;height:2px;background:var(--stroh-tief)}
+.pfad .fort{position:absolute;left:10%;top:9px;height:2px;background:var(--fleck);transition:width .6s var(--ease)}
+.stein{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--fleck-3)}
+.stein i{width:20px;height:20px;border-radius:6px;background:var(--stroh);box-shadow:0 0 0 2px var(--stroh-tief)}
+.stein.war i{background:var(--fleck);box-shadow:0 0 0 2px var(--fleck)}
+.stein.jetzt i{background:var(--heu);box-shadow:0 0 0 2px var(--heu),0 0 0 6px var(--heu-hell)}
+.stein.jetzt{color:var(--fleck);font-weight:600}
+.countdown{font-size:14px;color:var(--fleck-2);margin:0 0 16px}
+.countdown b{color:var(--fleck)}
+.waage .zeile{display:grid;grid-template-columns:96px 1fr 28px;align-items:center;gap:10px;height:28px;font-size:14px}
+.waage .balken{height:8px;border-radius:4px;background:var(--stroh-tief);overflow:hidden}
+.waage .balken span{display:block;height:100%;border-radius:4px;background:var(--fleck-4);transition:width .6s var(--ease)}
+.waage .vorn .balken span{background:var(--heu)}
+.waage .vorn{font-weight:600}
+.waage .zeile b{text-align:right;font-weight:500;color:var(--fleck-3)}
+.tendenz{font-size:14px;color:var(--fleck-2);margin:12px 0 0}
+.tendenz b{color:var(--fleck)}
+
+/* Hof */
+.hof{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:end}
+.zahl{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.zahl small{font-size:20px;color:var(--heu);margin-left:2px}
+.hof .rechts{display:grid;gap:2px;font-size:14px;color:var(--fleck-2);padding-bottom:4px}
+.hof .rechts b{color:var(--fleck);font-weight:600}
+.serie{margin-top:16px;padding-top:14px;border-top:1px solid var(--kante)}
+.serie .kopf2{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.flaschen{display:flex;gap:8px}
+.flaschen svg{width:22px;height:30px}
+.flaschen svg.voll{fill:var(--fleck)}
+.flaschen svg.leer{fill:none;stroke:var(--fleck-4);stroke-width:1.5}
+
+/* Lernen */
+.kapitel{display:flex;gap:4px;margin:8px 0 2px}
+.kapitel span{flex:1;height:8px;border-radius:3px;background:var(--stroh-tief)}
+.kapitel .gelesen{background:var(--fleck)}
+.kapitel .frei{background:var(--heu)}
+.abenteuer-titel{font-weight:600;font-size:15px}
+
+/* Rekorde */
+.rekorde{display:grid;grid-template-columns:1fr auto;column-gap:12px}
+.rekorde div{padding:7px 0;border-top:1px solid var(--kante);font-size:14px}
+.rekorde div:nth-child(-n+2){border-top:0}
+.rekorde .w{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rekorde .w.nix{color:var(--fleck-4);font-weight:400}
+
+/* Gerät */
+.akku{display:flex;align-items:center;gap:10px}
+.akku .huelle{width:34px;height:16px;border-radius:4px;box-shadow:0 0 0 1.5px var(--fleck-3);padding:2px;position:relative}
+.akku .huelle::after{content:"";position:absolute;right:-4px;top:5px;width:2px;height:6px;border-radius:0 1px 1px 0;background:var(--fleck-3)}
+.akku .huelle span{display:block;height:100%;border-radius:2px;background:var(--weide)}
+.akku.knapp .huelle span{background:var(--achtung)}
+
+/* Update */
+.update p{margin:0 0 14px;font-size:14px;color:var(--fleck-2);text-wrap:pretty}
+.knopf{appearance:none;border:0;font:600 15px/1 var(--text);height:44px;padding:0 18px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .14s var(--ease),background-color .15s var(--ease),box-shadow .15s var(--ease)}
+.knopf:active{transform:scale(.97)}
+.knopf:focus-visible{outline:2px solid var(--heu);outline-offset:2px}
+.knopf.haupt{background:var(--fleck);color:var(--hafermilch)}
+.knopf.haupt:hover{background:var(--fleck-2)}
+.knopf.neben{background:var(--stroh-tief);color:var(--fleck);box-shadow:0 0 0 1px var(--kante)}
+.knopf.neben:hover{box-shadow:0 0 0 1px var(--kante-fest)}
+.knopf:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap}
+.datei{display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--stroh-tief);font-size:14px}
+.datei.da{display:flex;justify-content:space-between;gap:12px}
+.datei b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fortschritt{display:none;margin:14px 0 0}
+.fortschritt.an{display:block}
+.fortschritt .bahn{height:10px;border-radius:5px;background:var(--stroh-tief);overflow:hidden}
+.fortschritt .bahn span{display:block;height:100%;width:0;background:var(--heu);transition:width .2s linear}
+.meldung{margin:12px 0 0;font-size:14px;font-weight:500;display:none}
+.meldung.an{display:block}
+.meldung.gut{color:var(--weide)}.meldung.schlecht{color:var(--achtung)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+footer{margin-top:20px;text-align:center;font-size:12px;color:var(--fleck-3)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="herz" viewBox="0 0 7 6"><path d="M1 0h2v1h1V0h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1H0V1h1z"/></symbol>
+  <symbol id="flasche" viewBox="0 0 22 30"><path d="M8 1h6v5l3 4v17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V10l3-4z"/></symbol>
+</svg>
+<main>
+  <header class="kopf">
+    <div class="marke">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="18" height="15" rx="5" fill="var(--fleck)"/><rect x="5" y="9" width="5" height="4" rx="1.5" fill="var(--stroh)"/><rect x="13" y="12" width="4" height="5" rx="1.5" fill="var(--stroh)"/><rect x="0" y="3" width="5" height="4" rx="2" fill="var(--fleck)"/><rect x="17" y="3" width="5" height="4" rx="2" fill="var(--fleck)"/></svg>
+      <span id="name">…</span>
+    </div>
+    <div class="live" id="live"><span class="punkt"></span><span id="liveText">verbindet …</span></div>
+  </header>
+
+  <div class="geraet">
+    <div class="oled" id="oled">
+      <canvas id="bild" width="128" height="64" aria-label="Display, live"></canvas>
+      <div class="weg">keine Verbindung</div>
+    </div>
+    <div class="tasten" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+
+  <section class="lage">
+    <p class="satz" id="satz">Einen Moment …</p>
+    <p class="unter tab" id="unter"></p>
+    <div class="marken" id="marken"></div>
+  </section>
+
+  <section class="karte">
+    <h2>Herzen</h2>
+    <div class="herzen" id="herzen"></div>
+  </section>
+
+  <section class="karte">
+    <h2>Wachsen</h2>
+    <div class="pfad" id="pfad"></div>
+    <p class="countdown tab" id="countdown"></p>
+    <div class="waage" id="waage"></div>
+    <p class="tendenz" id="tendenz"></p>
+  </section>
+
+  <section class="karte">
+    <h2>Hof</h2>
+    <div class="hof">
+      <div class="zahl tab" id="sterne">0<small>★</small></div>
+      <div class="rechts tab" id="hofRechts"></div>
+    </div>
+    <div class="serie">
+      <div class="kopf2"><span id="serieName">Serie</span><span class="leise tab" id="serieText"></span></div>
+      <div class="flaschen" id="flaschen"></div>
+    </div>
+  </section>
+
+  <section class="karte">
+    <h2>Lernen</h2>
+    <div id="lernen"></div>
+  </section>
+
+  <section class="karte">
+    <h2>Rekorde</h2>
+    <div class="rekorde" id="rekorde"></div>
+  </section>
+
+  <section class="karte">
+    <h2>Gerät</h2>
+    <div id="geraet"></div>
+  </section>
+
+  <section class="karte update">
+    <h2>Firmware-Update</h2>
+    <p id="updateText">Neue Firmware als <b>.bin</b>-Datei auswählen. Das Gerät startet danach neu. Läuft die neue Version nicht sauber, springt es von selbst zur alten zurück.</p>
+    <div class="datei" id="datei"><b id="dateiName"></b><span class="leise tab" id="dateiGroesse"></span></div>
+    <div class="knoepfe">
+      <label class="knopf neben" for="wahl" id="wahlKnopf">Datei wählen</label>
+      <button class="knopf haupt" id="laden" disabled>Hochladen</button>
+    </div>
+    <input type="file" id="wahl" accept=".bin,application/octet-stream">
+    <div class="fortschritt" id="fortschritt"><div class="bahn"><span id="bahn"></span></div></div>
+    <p class="meldung" id="meldung" role="status"></p>
+  </section>
+
+  <footer id="fuss"></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const DEMO=new URLSearchParams(location.search).has("demo")||/^(file|data):/.test(location.protocol);
+const EINHEIT=["von 5","von 8","m","Runden","Obst","von 8","ms","Röhren"];
+// [Punkte-Feld, Index in figur.varianten (wie game::Variante), was zählt]
+const VARIANTEN=[["punkteLesen",4,"Lesen"],["punkteSpiele",1,"Spielen"],
+  ["punkteKuscheln",2,"Kuscheln"],["punkteSnacks",3,"Naschen"]];
+let z=null,online=false,bildFehler=0;
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const herzSvg=voll=>`<svg class="${voll?"":"leer"}" viewBox="0 0 7 6"><use href="#herz"/></svg>`;
+function dauer(s){
+  const t=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+  if(t)return t+" T "+h+" h";
+  if(h)return h+" h "+m+" min";
+  return m+" min";
+}
+
+/* ---------- Display live ---------- */
+const ctx=$("bild").getContext("2d");
+const pixel=ctx.createImageData(128,64);
+function zeichne(b){
+  const d=pixel.data;
+  for(let zeile=0;zeile<8;zeile++)for(let x=0;x<128;x++){
+    const byte=b[zeile*128+x];
+    for(let bit=0;bit<8;bit++){
+      const i=((zeile*8+bit)*128+x)*4,an=(byte>>bit)&1;
+      d[i]=an?232:0;d[i+1]=an?241:0;d[i+2]=an?255:0;d[i+3]=255;
+    }
+  }
+  ctx.putImageData(pixel,0,0);
+}
+function demoBild(t){
+  const b=new Uint8Array(1024),hop=Math.floor(t/500)%2;
+  const figur=["..XXXX......XXXX..","XX....XXXXXX....XX",".X..............X.","..X..XX....XX..X..","..X..XX....XX..X..","..X............X..","..X...XXXXXX...X..","..X..X.X..X.X..X..","...X..XXXXXX..X...","....XX......XX....","......XXXXXX......"];
+  const set=(x,y)=>{if(x>=0&&x<128&&y>=0&&y<64)b[(y>>3)*128+x]|=1<<(y&7)};
+  figur.forEach((r,y)=>[...r].forEach((c,x)=>{if(c=="X")for(let a=0;a<2;a++)for(let q=0;q<2;q++)set(46+x*2+a,18+y*2+q-hop*2)}));
+  for(let x=0;x<128;x++){set(x,10);set(x,53)}
+  for(let i=0;i<4;i++)for(let k=0;k<3;k++)set(4+i*8+k,4);
+  return b;
+}
+async function bildHolen(){
+  if(document.hidden)return;
+  try{
+    let b;
+    if(DEMO)b=demoBild(Date.now());
+    else{
+      const r=await fetch("/api/bild",{cache:"no-store"});
+      if(!r.ok)throw 0;
+      b=new Uint8Array(await r.arrayBuffer());
+    }
+    if(b.length===1024)zeichne(b);
+    bildFehler=0;
+  }catch(e){if(++bildFehler>3)setOnline(false)}
+}
+
+/* ---------- Werte ---------- */
+function setOnline(an){
+  online=an;
+  $("live").classList.toggle("an",an);
+  $("liveText").textContent=an?"live":"keine Verbindung";
+  $("oled").classList.toggle("offline",!an);
+}
+function lage(z){
+  // [Satz für oben, kurze Marke]
+  const not=[];
+  if(z.krank)not.push(["ist krank","krank – Medizin geben"]);
+  if(z.hunger===0)not.push(["hat Hunger","hat Hunger"]);
+  if(z.laune===0)not.push(["ist traurig","traurig"]);
+  if(z.energie===0&&!z.schlaeft)not.push(["ist müde","müde"]);
+  if(z.haeufchen>0)not.push([z.haeufchen==1?"hat ein Häufchen gemacht":`hat ${z.haeufchen} Häufchen gemacht`,
+    z.haeufchen==1?"1 Häufchen":z.haeufchen+" Häufchen"]);
+  if(z.rufOffen)not.push(["ruft dich","ruft dich"]);
+  let satz;
+  if(z.stufeIndex===0)satz=z.name+" schlüpft bald";
+  else if(z.ruhe==="Schulzeit")satz=z.name+" ist im Kindergarten";
+  else if(z.schlaeft)satz=z.name+" schläft";
+  else if(not.length)satz=z.name+" "+not[0][0];
+  else if(z.stimmung==="fröhlich")satz=z.name+" geht's richtig gut";
+  else satz=z.name+" geht's gut";
+  return {satz,not};
+}
+function zeigen(z){
+  const f=z.figur,STUFEN=f.stufen;
+  $("name").textContent=z.name;
+  document.title=z.name;
+  const l=lage(z);
+  $("satz").textContent=l.satz;
+  $("unter").textContent=[z.variante||z.stufe,dauer(z.alterSekunden)+" alt",z.gewicht+" kg"].join(" · ");
+  const marken=l.not.map(([,t])=>`<span class="marke-s achtung">${esc(t)}</span>`);
+  if(z.ruhe)marken.push(`<span class="marke-s">${esc(z.ruhe)}</span>`);
+  if(!l.not.length&&z.stufeIndex>0&&!z.schlaeft&&!z.ruhe)marken.push(`<span class="marke-s gut">braucht gerade nichts</span>`);
+  $("marken").innerHTML=marken.join("");
+  $("oled").classList.toggle("schlaf",!!z.schlaeft);
+
+  $("herzen").innerHTML=[["Hunger",z.hunger],["Laune",z.laune],["Energie",z.energie],["Sauberkeit",z.sauberkeit]]
+    .map(([n,w])=>`<div class="herz-feld${w===0?" null":""}"><div class="name">${n}</div><div class="herz-reihe" aria-label="${w} von 4">${[0,1,2,3].map(i=>herzSvg(i<w)).join("")}</div></div>`).join("");
+
+  const si=z.stufeIndex;
+  $("pfad").innerHTML=`<div class="fort" style="width:${si*20}%"></div>`+STUFEN.map((s,i)=>
+    `<div class="stein ${i<si?"war":i===si?"jetzt":""}"><i></i><span>${s}</span></div>`).join("");
+  $("countdown").innerHTML=si<4&&z.naechsteStufeSek>0
+    ?`Noch <b>${dauer(z.naechsteStufeSek)}</b> bis ${si===0?"zum Schlüpfen":STUFEN[si+1]}`
+    :si===4?"Ausgewachsen":"";
+  const punkte=VARIANTEN.map(([k,i,was])=>({name:f.varianten[i],was,p:z[k]||0}));
+  const max=Math.max(1,...punkte.map(p=>p.p));
+  let vorn=punkte.reduce((a,b)=>b.p>a.p?b:a,punkte[0]);
+  if(vorn.p===0)vorn=punkte[2];
+  $("waage").innerHTML=punkte.map(p=>`<div class="zeile${p===vorn?" vorn":""}"><span>${p.was}</span><div class="balken"><span style="width:${p.p/max*100}%"></span></div><b class="tab">${p.p}</b></div>`).join("");
+  $("tendenz").innerHTML=si===4?`${esc(z.name)} ist ${esc(f.artikel)} <b>${esc(z.variante)}</b>`:`Wird wohl ${esc(f.artikel)} <b>${esc(vorn.name)}</b>`;
+
+  $("sterne").innerHTML=z.sterne+"<small>★</small>";
+  $("hofRechts").innerHTML=`<span><b>${z.produkte}</b> ${esc(f.produkt)}</span><span><b>${z.lollies}</b> Lollies</span>`;
+  const ziel=f.serieZiel,s=Math.min(ziel,z.ritualSerie);
+  $("serieName").textContent=f.ritualSerie;
+  $("serieText").textContent=z.belohnung?f.belohnungGewonnen:`${z.ritualSerie} von ${ziel} Tagen ${f.belohnungBis}`;
+  $("flaschen").innerHTML=[...Array(ziel)].map((_,i)=>`<svg class="${i<s?"voll":"leer"}" viewBox="0 0 22 30"><use href="#flasche"/></svg>`).join("");
+
+  let ln=`<div class="reihe"><span>Lesestufe</span><span class="w tab">${z.lesestufe}</span></div>`+
+    `<div class="reihe"><span>Rechenstufe</span><span class="w tab">${z.rechenstufe}</span></div>`;
+  if(z.abenteuer){
+    const k=[...Array(z.kapitelAnzahl)].map((_,i)=>`<span class="${i<z.kapitelGelesen?"gelesen":i<z.kapitelFrei?"frei":""}"></span>`).join("");
+    ln+=`<div class="reihe" style="display:block;padding:10px 0 2px"><div class="reihe" style="min-height:0"><span class="abenteuer-titel">${esc(z.abenteuer)}</span><span class="leise tab">${z.kapitelGelesen} / ${z.kapitelAnzahl}</span></div><div class="kapitel">${k}</div></div>`;
+  }
+  if(z.forscherhut)ln+=`<div class="reihe"><span>Schatz</span><span class="w">Forscherhut</span></div>`;
+  $("lernen").innerHTML=ln;
+
+  $("rekorde").innerHTML=z.rekorde.map((r,i)=>`<div>${esc(r.spiel)}</div><div class="w${r.wert?"":" nix"}">${r.wert?r.wert+" "+EINHEIT[i]:"–"}</div>`).join("");
+
+  const akku=z.akkuMv?`<span class="akku${z.akkuProzent<20?" knapp":""}"><span class="huelle"><span style="width:${z.akkuProzent}%"></span></span><span class="tab">${z.akkuProzent} % · ${z.akkuMv} mV</span></span>`:"kein Akku";
+  $("geraet").innerHTML=[
+    ["Uhr",z.uhr||"nicht gestellt"],["Akku",akku],["Strom",z.usb?"USB-Kabel":"Akku"],
+    ["WLAN",z.wlanDbm+" dBm"],["Firmware",esc(z.firmware)+` <span class="leise">· ${esc(z.platz)}</span>`+(z.aufPruefung?` <span class="leise">· wird geprüft</span>`:"")]
+  ].map(([a,b])=>`<div class="reihe"><span>${a}</span><span class="w tab">${b}</span></div>`).join("");
+
+  updateErlaubt(z);
+}
+
+async function werteHolen(){
+  try{
+    if(DEMO)z=demoWerte();
+    else{
+      const r=await fetch("/api/zustand",{cache:"no-store"});
+      if(!r.ok)throw 0;
+      z=await r.json();
+    }
+    zeigen(z);setOnline(true);
+    $("fuss").textContent="Aktualisiert "+new Date().toLocaleTimeString("de-DE");
+  }catch(e){setOnline(false)}
+}
+
+/* ---------- Update ---------- */
+let datei=null,laeuft=false;
+function updateErlaubt(z){
+  if(laeuft)return;
+  const ok=z.updateErlaubt;
+  $("laden").disabled=!ok||!datei;
+  if(!ok)meldung("Akku zu schwach für ein Update – bitte das Ladekabel anstecken.","schlecht");
+  else if($("meldung").dataset.art==="akku")meldung("");
+}
+function meldung(t,art){
+  const m=$("meldung");m.textContent=t;m.className="meldung"+(t?" an "+(art||""):"");
+  m.dataset.art=t&&t.startsWith("Akku")?"akku":"";
+}
+$("wahl").addEventListener("change",e=>{
+  datei=e.target.files[0]||null;
+  $("datei").classList.toggle("da",!!datei);
+  if(datei){
+    $("dateiName").textContent=datei.name;
+    $("dateiGroesse").textContent=(datei.size/1024).toFixed(0)+" KB";
+    $("wahlKnopf").textContent="Andere Datei";
+    if(!/\.bin$/i.test(datei.name))meldung("Das ist keine .bin-Datei.","schlecht");else meldung("");
+  }
+  $("laden").disabled=!datei||!(z&&z.updateErlaubt);
+});
+$("laden").addEventListener("click",()=>{
+  if(!datei||laeuft)return;
+  laeuft=true;
+  $("laden").disabled=true;$("wahlKnopf").style.pointerEvents="none";
+  $("fortschritt").classList.add("an");meldung("Wird übertragen …");
+  const alt=z&&z.firmware;
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST","/update");
+  xhr.setRequestHeader("X-Groesse",String(datei.size));
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)$("bahn").style.width=(e.loaded/e.total*100)+"%"};
+  xhr.onload=()=>{
+    let a={};try{a=JSON.parse(xhr.responseText)}catch(e){}
+    if(xhr.status===200&&a.ok){
+      $("bahn").style.width="100%";
+      meldung("Geschafft. "+(z?z.name:"Das Gerät")+" startet neu …","gut");
+      warteAufNeustart(alt);
+    }else fertig(a.fehler||("Fehler "+xhr.status),"schlecht");
+  };
+  xhr.onerror=()=>fertig("Verbindung abgebrochen. Die alte Firmware läuft weiter.","schlecht");
+  const f=new FormData();f.append("firmware",datei,datei.name);
+  if(DEMO){let p=0;const t=setInterval(()=>{p+=7;$("bahn").style.width=Math.min(p,100)+"%";if(p>=100){clearInterval(t);meldung("Geschafft. "+(z?z.name:"Das Gerät")+" startet neu …","gut");setTimeout(()=>fertig("Läuft: Firmware 0.31 (Demo)","gut"),1500)}},120);return}
+  xhr.send(f);
+});
+function fertig(t,art){
+  laeuft=false;meldung(t,art);
+  $("wahlKnopf").style.pointerEvents="";$("laden").disabled=!datei;
+}
+function warteAufNeustart(alt){
+  const start=Date.now();
+  const t=setInterval(async()=>{
+    try{
+      const r=await fetch("/api/zustand",{cache:"no-store"});
+      if(r.ok){
+        const n=await r.json();clearInterval(t);
+        z=n;zeigen(n);setOnline(true);
+        fertig(n.firmware!==alt?`Läuft: Firmware ${n.firmware}. Sie gilt nach 20 Sekunden als bestätigt.`
+          :`${esc(n.name)} läuft wieder, aber noch mit ${n.firmware} – die neue Firmware ist nicht gestartet.`,n.firmware!==alt?"gut":"schlecht");
+      }
+    }catch(e){}
+    if(Date.now()-start>90000){clearInterval(t);fertig((z?z.name:"Das Gerät")+" meldet sich nicht. Im Eltern-Menü „WLAN an“ wählen und die Seite neu laden.","schlecht")}
+  },2000);
+}
+
+/* ---------- Demo ---------- */
+function demoWerte(){
+  return {name:"Muhli",figur:{id:"muhli",stufen:["Heuballen","Baby","Kälbchen","Jungkuh","Kuh"],
+      varianten:["Kuh","Sportkuh","Kuschelkuh","Vielfraß-Kuh","Forscherkuh"],artikel:"eine",
+      ritualSerie:"Melk-Serie",produkt:"Flaschen Hafermilch",belohnungGewonnen:"Kuhglocke gewonnen",
+      belohnungBis:"bis zur Kuhglocke",serieZiel:7},
+    stufe:"Kälbchen",stufeIndex:2,naechsteStufeSek:151200,stimmung:"fröhlich",
+    hunger:3,laune:4,energie:2,sauberkeit:4,schlaeft:false,krank:false,haeufchen:1,rufOffen:false,gewicht:23,
+    alterSekunden:200940,sterne:142,produkte:6,ritualSerie:4,belohnung:false,lesestufe:2,rechenstufe:3,lollies:1,
+    punkteKuscheln:31,punkteSnacks:12,punkteSpiele:44,punkteLesen:27,abenteuer:"Giftige Tiere",
+    kapitelGelesen:3,kapitelFrei:4,kapitelAnzahl:8,forscherhut:false,uhr:"19.11.2026 11:02",ruhe:"",
+    akkuMv:3962,akkuProzent:68,usb:false,firmware:"0.30",wlanDbm:-53,platz:"app1",aufPruefung:false,updateErlaubt:true,
+    rekorde:[{spiel:"Links oder Rechts?",wert:4},{spiel:"Was passt?",wert:8},{spiel:"Hüpfer",wert:312},{spiel:"Melodie-Memory",wert:7},
+      {spiel:"Obstregen",wert:23},{spiel:"Rechen-Hüpfer",wert:6},{spiel:"Schnell-Drücker",wert:287},{spiel:"Flatter-Vogel",wert:0}]};
+}
+
+werteHolen();bildHolen();
+setInterval(werteHolen,5000);
+setInterval(bildHolen,DEMO?250:700);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){werteHolen();bildHolen()}});
+</script>
+</body>
+</html>

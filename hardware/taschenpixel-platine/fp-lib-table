@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "taschenpixel")(type "KiCad")(uri "${KIPRJMOD}/lib/taschenpixel.pretty")(options "")(descr "Eigene Footprints der Taschenpixel-Platine"))
+)
